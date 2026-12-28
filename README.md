@@ -3,6 +3,8 @@
 A lightweight screen recorder and streaming app for Windows, written in Rust. Capture, compositing,
 encoding and the interface share one Direct3D 11 device, and there is no built-in web interface.
 
+https://github.com/user-attachments/assets/bb4b256d-9f3f-4525-bbec-d4e428609999
+
 ![Kestrel in the Dusk theme](docs/pictures/studio-dusk.png)
 
 ## What it does
