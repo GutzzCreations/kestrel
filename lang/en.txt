@@ -1,0 +1,689 @@
+Saved {}
+{why}. Recording stopped and saved as {}
+Replay saved: {}
+Going on in a new file. Saved {}
+Marker added at {}
+Kestrel {} is out
+You have the newest version
+Converted: {}
+Screenshot saved: {}
+You are live{to}
+The stream lost its connection. Trying again.
+The stream has ended
+Not live. {why}.
+Only {} left on this drive
+Your mic has been silent for 30 seconds. Is it on?
+The replay buffer is {state}
+Select a source to take a screenshot of it
+Studio mode is {state}
+Pick your service and paste your stream key first
+Studio
+Themes
+Settings
+Redo (Ctrl+Y)
+Undo (Ctrl+Z)
+Studio mode: prepare a scene before viewers see it
+Statistics
+Take a screenshot
+Continue in a new file
+Add a chapter marker
+Preview
+On the air: {on_air}
+Go on air
+Viewers get to see the preview
+Transition
+Transition length
+To the left
+Up
+Down
+To the right
+Stop recording?
+{} recorded so far. The file is saved.
+Stop
+Keep going
+You have been live for {}.
+Stay live
+Go live now?
+Everything in this scene goes out to {name}.
+Go live now
+Not yet
+You are still live
+You are still recording
+Quitting ends the stream. The recording is saved.
+Quitting ends the stream.
+Quitting stops the recording and saves it.
+Stop and quit
+Keep recording
+Dismiss
+Open the download page
+Show in folder
+A settings file was damaged, so defaults were loaded. The old file was kept.
+Settings could not be saved: {e}
+The window could not be created: {e}
+Edit
+Add
+Name
+Save
+Cancel
+Shows whichever game or app is running fullscreen, and switches by itself.
+If a game stays black, set it to borderless or windowed fullscreen.
+Pick an open window
+Refresh list
+No open windows found
+Display
+Display {} ({} x {}{primary})
+No display
+Show mouse pointer
+Camera
+No camera found
+Address, for example the link from your alert or chat service
+Address
+File
+Web pages
+Page size
+Like the canvas
+Mute the page
+Otherwise its sound plays on this PC, and is recorded as desktop audio
+Keep it loaded in other scenes
+Off, it loads again each time and uses nothing in between
+Extra style (CSS)
+Image file
+Browse
+Images
+Nothing chosen
+Bold
+Add scene
+How scenes change
+Scenes
+Rename
+Duplicate
+Delete
+Scene
+Add source
+Sources
+Nothing here yet.\nUse + to add a source.
+Hide
+Show
+Unlock
+Lock in place
+Game
+Any fullscreen game
+Window
+One app
+Screen
+A whole display
+Webcam
+Camera or capture card
+Browser
+Alerts, chat, any web page
+Image
+Logo, overlay, frame
+Text
+Title or label
+Your text
+Color
+Solid background
+Properties
+Load the page again
+Fit to canvas
+Center
+Flip horizontally
+Flip vertically
+Remove crop
+Opacity
+Take a screenshot of it
+Remove
+Audio settings
+Mixer
+Unmute
+Mute
+Off
+No device
+Muted
+Hold key to talk
+Held quiet
+Silent
+Double-click for 0 dB
+Stop recording
+Start recording
+Paused, click to stop
+Recording, click to stop
+No hotkey set
+Resume
+Pause
+Save replay
+{:.0} seconds ready. {}
+The replay buffer is off. Click to set it up.
+Dropped frames
+None
+Video
+File size
+Format
+Replay buffer
+Free space
+{:.1} Mbps, {} lost
+{:.1} Mbps, none lost
+Stream
+Go live
+Click to choose your service and enter your stream key
+Starts streaming to {}
+Connecting
+Try {n} in {left:.0} s
+Click to {hint}
+Healthy. Aiming for {:.1} Mbps.
+The connection is {ms} ms behind. Aiming for {:.1} Mbps.
+On the air
+This scene is empty
+Add a game, screen, webcam or image from the Sources panel
+Click an item to select it
+The preview is off
+Recordings are not affected
+Turn it on
+Processor
+Memory
+Frames made
+Lost, encoder busy
+Repeated, drawn late
+Lost, slow connection
+Connection behind
+Audio
+Files
+Streaming
+Hotkeys
+General
+Accessibility
+Some of these are locked until {until}.
+Nothing matches
+Try a shorter word, such as \"bitrate\" or \"mic\"
+Search settings
+Clear search
+Picture
+Resolution
+Size of the recorded video
+Frame rate
+Up to 120 frames per second
+Canvas
+Where you arrange sources. Make it bigger to record a shrunken copy.
+Same as the video
+Resize method
+How the canvas is scaled to the video
+Sharpest (Lanczos)
+Sharp (Bicubic)
+Smooth (Area)
+Lightest (Bilinear)
+Record in HDR
+For HDR screens and games. Uses HEVC. A stream stays normal.
+Ordinary white
+How bright windows, images and text appear
+Brightest highlights
+Match your screen, or keep 1000
+Quality
+H.264 plays anywhere. HEVC makes smaller files.
+Custom opens every bitrate mode, lossless included
+Compact
+Balanced
+High
+Custom
+About {:.0} Mbps, or {:.0} GB per hour.
+Size depends on the picture, up to {:.0} GB per hour.
+Every pixel is kept. Files get huge, often over 100 GB per hour.
+Size depends on what is on screen. Busy games take much more than a desktop.
+Every frame looks equally good, whatever size it takes
+Aims for a quality, but never goes over a limit
+An average size, with extra for busy moments
+Always the same size per second. Made for streaming.
+A perfect copy. Uses HEVC and needs an NVIDIA card.
+Bitrate mode
+Fixed quality (CQP)
+Quality with a limit (CQ)
+Flexible bitrate (VBR)
+Steady bitrate (CBR)
+Lossless
+Bitrate
+Higher looks better and takes more space
+Visually perfect, with very large files
+Excellent
+Good for most games
+Small files, visible loss
+Very small files, poor picture
+Quality level
+Highest bitrate
+The limit for busy moments
+Fine-tuning
+Show encoder details
+The defaults suit nearly everyone
+Use defaults
+Some of these need an NVIDIA card. Yours picks its own values for them.
+Effort
+More effort looks better at the same size, but keeps the encoder busier
+P1, fastest
+P4, balanced
+P7, best looking
+Made for
+Low latency gives up quality to finish frames sooner
+High quality
+Low latency
+Lowest latency
+Second look
+Checks each frame twice to spend bits better
+Off (single pass)
+Quick (quarter size)
+Thorough (full size)
+Look-ahead
+Plans 16 frames ahead. Uses more video memory, and replays end a moment earlier.
+Adaptive quality
+Gives detail to where the eye notices it
+B-frames
+Frames that borrow from both sides. Smaller files at the same quality.
+Profile
+High is best. The others are for very old players.
+Main
+Baseline
+Keyframe every
+Shorter makes seeking and trimming more exact, and files larger
+Automatic
+More encoder options
+Color space
+Color range
+Full looks washed out or too dark in players that ignore it
+Limited
+Full
+For experts, such as aq-strength=8 max-qp=32
+{why}. Nothing in this field applies until that is fixed.
+Convert
+For recordings from OBS. Quick, loses no quality, and keeps the original.
+MKV to MP4
+Choose files
+MKV recordings
+{name} was not converted. {e}
+Where files go
+Save to
+Change
+Open
+A folder for each game
+Low space warning
+Recording always stops safely before the drive is full
+File names
+Looks like: {}.mp4
+Name pattern
+Use the default name
+Add:
+No spaces
+Uses underscores instead
+Replace existing files
+Off, a number is added when the name is taken
+A new recording with the same name erases the old one.
+Long recordings
+Nothing is lost in between. A hotkey can also start a new file.
+Split into several files
+Never
+By length
+By size
+New file every
+New file after
+Use the replay buffer
+Keeps the last moments in memory, ready to save with a hotkey
+Length
+Memory limit
+The clip gets shorter if it would go over
+Name starts with
+Added in front of the usual file name
+Name ends with
+With this quality, the memory needed depends on what is on screen.
+At this quality {} MB holds about {fits:.0} seconds. Raise the limit to keep all {}.
+Uses about {need:.0} MB of memory at the current quality.
+Show the preview
+Off, the picture is not drawn. Recordings are not affected.
+Preview smoothness
+Lower uses less of your graphics card
+Rest while gaming
+Stops drawing the preview when a game covers it
+Show statistics
+Processor, memory and lost frames, over the preview
+Changing scenes
+What viewers see when you switch
+Moves
+For slide, cover and wipe
+Left
+Right
+Studio mode
+Two pictures: one to prepare a scene, one with what viewers see
+Swap after going on the air
+In studio mode, the scene that was on becomes the preview
+Moving sources
+Snap into place
+Hold Ctrl while dragging to do the opposite
+Snap to
+Other sources
+Edges
+Snap distance
+How close it has to come
+Ask and warn
+Ask before stopping
+When you click the stop button. Hotkeys stop right away.
+Ask before quitting
+While something is being recorded. It is saved either way.
+Silent mic alert
+Warns once if your mic picks up nothing for 30 seconds
+Kestrel itself
+Hide Kestrel from recordings
+Screen captures, also in other apps, show nothing where this window is
+Importance to Windows
+Raise it if recordings stutter while the processor is full
+Above normal
+Normal
+Below normal
+Idle
+Updates
+This is version {}
+Tell me about
+New versions
+Previews too
+Nothing
+Look now
+Opens nothing and installs nothing by itself
+Look for updates
+Colors that tell you something
+For the sound meters and the outlines around sources
+Colors
+From the theme
+Blue and orange (red-green)
+Teal and red (blue-yellow)
+High contrast
+My own
+Quiet sound
+Meter, left part
+Good level
+Meter, middle part
+Too loud
+Meter, right part
+Selected source
+Outline
+Source under the mouse
+Cropped edge
+OLED Black and Paper, on the Themes page, have the strongest contrast between text and background.
+Motion
+Animations
+Turn off if movement bothers you
+Desktop audio
+Microphone
+Desktop audio 2
+Microphone 2
+Microphone 3
+Microphone 4
+Default device
+Disconnected device
+Add a microphone
+Add desktop audio
+Listening and meters
+Where channels with \"Hear yourself\" play
+Listen on
+Stay loud during calls
+Stops Windows from turning this playback down
+Meters fall
+Fast
+Medium
+Slow
+True peak also catches what happens between samples, for slightly more processor use
+Meters show
+Sample peak
+True peak
+Record {}
+Games, music and calls
+Device
+Noise suppression
+Removes fans, hum and keyboard noise
+Plays it on your headphones. If that device is also recorded as desktop audio, your voice is in twice.
+Hear yourself
+When it is heard
+Always
+Hold to talk
+Hold to mute
+Wait after letting go
+Keeps the end of a word
+Key to hold
+Tracks and sound quality
+One track with everything in it
+The full mix first, then each device by itself for editing
+You choose what goes where
+Tracks
+One
+Separate
+Audio bitrate
+Sample rate
+The same sound in both ears
+Most players only play the first track. Editors show them all.
+Track {}
+Name of track {}
+Bitrate of track {}
+Another app already uses this one
+Also goes off when you type this key in other apps
+Back to the default
+Add another key
+Press keys...
+Not set
+Set key: {name}
+Remove {k}
+Find a hotkey
+By name
+Find a hotkey by name
+Press a key...
+By key
+Show all hotkeys
+No hotkey matches.
+When hotkeys work
+Listen for hotkeys
+Always, also in games
+Only outside Kestrel
+Only inside Kestrel
+Any key works, and so do the extra mouse buttons. Click a key to change it, and press Esc to cancel.
+Where to
+Service
+If the server asks for one
+Like a password for your channel. Saved encrypted, on this PC only.
+Stream key
+Hide the key
+Show the key
+Paste it here
+Where to find it on {}
+Opens the right page in your browser
+Get the key
+Copy it from the service. It begins with rtmp:// or rtmps://
+Leave it empty to use the usual one
+Server
+Picture and sound
+Stream size
+Smaller needs less bandwidth
+Same as the video ({}p)
+{} takes up to {:.0} Mbps. Stay well below your upload speed.
+Stay well below your upload speed
+Stream bitrate
+This is more than {} accepts, so the stream may be cut off.
+Stream format
+Stream sound
+{} recommends {} kbps at most.
+Viewers hear
+One of your tracks, for example without the music
+Everything
+Services take 60 fps at most, so the stream gets every other frame, {half:.0} fps. Recordings keep all of them.
+When you go live
+Record at the same time
+With its own quality, from the Video page
+Keep recording afterwards
+Off, the recording ends together with the stream
+Replay buffer while live
+Turns it on just for the stream
+Ask before going live
+Ask before ending the stream
+Connection
+Lowers the bitrate while your line is slow, and raises it again after
+Adapt to the connection
+Reconnect by itself
+If the connection drops
+First try after
+Waits longer after each failed try, up to a minute
+Give up after
+Stream delay
+Viewers see everything later, so nobody can snipe you
+Holds about {mb:.0} MB in memory while live.
+Connect over
+Only change this if connecting fails
+Stream encoder
+Show stream encoder details
+The defaults suit every service
+Stream effort
+More effort looks better, but keeps the encoder busier
+Stream look-ahead
+Plans 16 frames ahead. Adds a quarter of a second of delay.
+Stream B-frames
+Better picture at the same bitrate
+Stream keyframe every
+Services ask for 2 seconds
+More stream encoder options
+Blue sky, green hills
+Bold curves and rings
+Blue light and glass
+Big tiles, green light
+Black glass, green light
+Fresh and fizzy
+Citrus and pink
+Deep blue, violet edge
+Neon over the grid
+Green light, cold sky
+Coals after dark
+A long way down
+Purple haze, pink core
+True black, no glow
+Neutral and quiet
+Red on black
+Moss and bark
+Phosphor green
+Navy with a yellow marker
+Slate and frost
+Warm and low contrast
+Ink on white
+Spring pink
+Soft green daylight
+Accent color
+Accent
+Replaces the main color in every theme
+Pick any color
+Use the theme's own accent
+Recording
+Start or stop recording
+Pause or resume
+Turn the replay buffer on or off
+Go live or end the stream
+Put the preview on the air
+Turn studio mode on or off
+Pictures and preview
+Screenshot the selected source
+Turn the preview on or off
+Reset the statistics
+Sound
+Mute or unmute {name}
+Hold to talk: {name}
+Hold to mute: {name}
+Switch scene
+Go to {}
+Sources in {}
+Show or hide {}
+Middle mouse
+Mouse 4
+Mouse 5
+never better than this
+never worse than this
+where the first frame starts
+frames to plan ahead
+even bits for every keyframe interval
+allows P-frames nothing refers to
+no extra keyframes in look-ahead
+always the same number of B-frames
+\"{w}\" needs a value, like {w}=1
+There is no option called \"{name}\"
+{name} goes from {} to {}
+Mic
+Mic 2
+Mic 3
+Mic 4
+Replay
+Cut
+Fade
+Through black
+Slide
+Cover
+Wipe
+Zoom
+Another server
+Graphics could not start: {}
+Canvas could not be resized: {}
+Your graphics card could not start this video format: {e}
+Using basic encoder settings, because the detailed ones did not work: {why}
+Not enough video memory: {}
+The video encoder stopped responding
+There is not enough free space to record
+Cannot use {}: {e}
+Cannot write to {}: {e}
+A new file could not be started, so this one goes on: {e}
+Screenshot could not be saved: {}
+Screenshot could not be saved: {e}
+Screenshot failed: {}
+Select a source first
+This source has no picture right now
+The replay buffer is still filling up
+Turn on the replay buffer in Settings first
+Replay could not be saved: {e}
+The drive is full
+The video encoder stopped, so the replay buffer is off
+Recording stopped early: {e}. Saved up to that point: {}
+{a} is not a streaming address. It should begin with rtmp:// or rtmps://
+{host} was not found. Check the internet connection
+The server does not answer
+No secure connection to the server was possible
+The server turned the stream down. Check the stream key
+The server turned the stream down: {why}
+The connection to the server was lost
+An empty address
+The server sent nonsense
+it does not speak RTMP
+Waiting for a fullscreen game
+Window is not open
+No screen found
+The page stopped
+Needs Microsoft Edge WebView2, which this PC does not have
+{name} is unplugged or in use
+Image could not be opened
+End the stream?
+End stream
+End now
+End the stream
+Ending the stream
+HEVC looks better at the same bitrate, if the service takes it
+Mono
+320 kbps takes about 140 MB per hour
+709 is right for HD and up
+48 kHz suits video. 44.1 kHz is for music work.
+on
+off
+Language
+Same as Windows
+quality {}
+lossless
+{} in {} files
+{}, quality {}
+{}, lossless
+Date, as 2027-01-31
+Time, as 18-45-02
+Game being played, or Recording
+Picture size, as 1920x1080
+Scene name
+Year
+Month
+Day
+Hour
+Minute
+Second
+Black tie
+Bright and icy
+Last light
+Under the surface

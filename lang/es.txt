@@ -1,0 +1,689 @@
+Guardado: {}
+{}. La grabación se detuvo y se guardó como {}
+Repetición guardada: {}
+Sigue en un archivo nuevo. Guardado: {}
+Marcador añadido en {}
+Ya está disponible Kestrel {}
+Tienes la versión más reciente
+Convertido: {}
+Captura guardada: {}
+Estás en directo{}
+El directo perdió la conexión. Reintentando.
+El directo ha terminado
+No estás en directo. {}.
+Solo quedan {} en esta unidad
+Tu micrófono lleva 30 segundos en silencio. ¿Está encendido?
+Búfer de repetición: {}
+Selecciona una fuente para capturarla
+Modo estudio: {}
+Primero elige tu servicio y pega tu clave de transmisión
+Estudio
+Temas
+Ajustes
+Rehacer (Ctrl+Y)
+Deshacer (Ctrl+Z)
+Modo estudio: prepara una escena antes de que la vean
+Estadísticas
+Hacer una captura
+Continuar en un archivo nuevo
+Añadir un marcador de capítulo
+Vista previa
+En el aire: {}
+Emitir
+Los espectadores pasan a ver la vista previa
+Transición
+Duración de la transición
+A la izquierda
+Arriba
+Abajo
+A la derecha
+¿Detener la grabación?
+{} grabados hasta ahora. El archivo se guarda.
+Detener
+Seguir
+Llevas {} en directo.
+Seguir en directo
+¿Empezar el directo?
+Todo lo que hay en esta escena se verá en {}.
+Empezar ya
+Todavía no
+Sigues en directo
+Sigues grabando
+Al salir termina el directo. La grabación se guarda.
+Al salir termina el directo.
+Al salir se detiene la grabación y se guarda.
+Detener y salir
+Seguir grabando
+Cerrar
+Abrir la página de descarga
+Mostrar en la carpeta
+Un archivo de ajustes estaba dañado, así que se cargaron los valores iniciales. El archivo anterior se conservó.
+No se pudieron guardar los ajustes: {}
+No se pudo crear la ventana: {}
+Editar
+Añadir
+Nombre
+Guardar
+Cancelar
+Muestra el juego o la aplicación que esté a pantalla completa y cambia por sí solo.
+Si un juego se ve negro, ponlo en ventana sin bordes o ventana a pantalla completa.
+Elige una ventana abierta
+Actualizar la lista
+No hay ventanas abiertas
+Pantalla
+Pantalla {} ({} x {}{})
+Sin pantalla
+Mostrar el puntero del ratón
+Cámara
+No se encontró ninguna cámara
+Dirección, por ejemplo el enlace de tu servicio de alertas o chat
+Dirección
+Archivo
+Páginas web
+Tamaño de página
+Como el lienzo
+Silenciar la página
+Si no, suena en este PC y se graba como audio del escritorio
+Mantenerla cargada en otras escenas
+Desactivado, se carga de nuevo cada vez y entretanto no consume nada
+Estilo adicional (CSS)
+Archivo de imagen
+Examinar
+Imágenes
+Nada elegido
+Negrita
+Añadir escena
+Cómo cambian las escenas
+Escenas
+Cambiar nombre
+Duplicar
+Eliminar
+Escena
+Añadir fuente
+Fuentes
+Aún no hay nada.\nPulsa + para añadir una fuente.
+Ocultar
+Mostrar
+Desbloquear
+Fijar en su sitio
+Juego
+Cualquier juego a pantalla completa
+Ventana
+Una sola aplicación
+Pantalla
+Una pantalla entera
+Cámara web
+Cámara o capturadora
+Navegador
+Alertas, chat, cualquier web
+Imagen
+Logo, superposición, marco
+Texto
+Título o etiqueta
+Tu texto
+Color
+Fondo liso
+Propiedades
+Volver a cargar la página
+Ajustar al lienzo
+Centrar
+Voltear en horizontal
+Voltear en vertical
+Quitar recorte
+Opacidad
+Hacerle una captura
+Quitar
+Ajustes de audio
+Mezclador
+Activar sonido
+Silenciar
+No
+Sin dispositivo
+Silenciado
+Mantén la tecla para hablar
+Silenciado por tecla
+Silencio
+Doble clic para 0 dB
+Detener grabación
+Iniciar grabación
+En pausa, clic para detener
+Grabando, clic para detener
+Sin tecla asignada
+Reanudar
+Pausar
+Guardar clip
+{} segundos listos. {}
+El búfer de repetición está desactivado. Haz clic para configurarlo.
+Fotogramas perdidos
+Ninguno
+Vídeo
+Tamaño del archivo
+Formato
+Búfer de repetición
+Espacio libre
+{} Mbps, {} perdidos
+{} Mbps, ninguno perdido
+Directo
+Iniciar directo
+Haz clic para elegir tu servicio y escribir tu clave de transmisión
+Empieza a transmitir en {}
+Conectando
+Intento {} en {} s
+Clic para {}
+Todo bien. Objetivo: {} Mbps.
+La conexión va {} ms atrasada. Objetivo: {} Mbps.
+En el aire
+Esta escena está vacía
+Añade un juego, pantalla, cámara o imagen desde el panel Fuentes
+Haz clic en un elemento para seleccionarlo
+La vista previa está desactivada
+Las grabaciones no se ven afectadas
+Activarla
+Procesador
+Memoria
+Fotogramas creados
+Perdidos, codificador ocupado
+Repetidos, dibujados tarde
+Perdidos, conexión lenta
+Retraso de la conexión
+Audio
+Archivos
+Directo
+Teclas rápidas
+General
+Accesibilidad
+Algunos de estos ajustes están bloqueados hasta que {}.
+No hay resultados
+Prueba con una palabra más corta, como \"bitrate\" o \"mic\"
+Buscar ajustes
+Borrar búsqueda
+Imagen
+Resolución
+Tamaño del vídeo grabado
+Fotogramas por segundo
+Hasta 120 fotogramas por segundo
+Lienzo
+Donde colocas las fuentes. Hazlo más grande para grabar una copia reducida.
+Igual que el vídeo
+Método de escalado
+Cómo se adapta el lienzo al vídeo
+El más nítido (Lanczos)
+Nítido (bicúbico)
+Suave (área)
+El más ligero (bilineal)
+Grabar en HDR
+Para pantallas y juegos HDR. Usa HEVC. El directo sigue siendo normal.
+Blanco normal
+El brillo de ventanas, imágenes y texto
+Brillos más intensos
+Usa el valor de tu pantalla o deja 1000
+Calidad
+H.264 funciona en todas partes. HEVC crea archivos más pequeños.
+Personalizada abre todos los modos de bitrate, también sin pérdida
+Compacta
+Equilibrada
+Alta
+Personalizada
+Unos {} Mbps, o {} GB por hora.
+El tamaño depende de la imagen, hasta {} GB por hora.
+Se conserva cada píxel. Los archivos son enormes, a menudo más de 100 GB por hora.
+El tamaño depende de lo que haya en pantalla. Un juego movido ocupa mucho más que un escritorio.
+Todos los fotogramas se ven igual de bien, ocupen lo que ocupen
+Busca una calidad, pero nunca supera un límite
+Un tamaño medio, con más para los momentos movidos
+Siempre el mismo tamaño por segundo. Pensado para directos.
+Una copia perfecta. Usa HEVC y necesita una tarjeta NVIDIA.
+Modo de bitrate
+Calidad fija (CQP)
+Calidad con límite (CQ)
+Bitrate flexible (VBR)
+Bitrate constante (CBR)
+Sin pérdida
+Bitrate
+Más alto se ve mejor y ocupa más
+Visualmente perfecta, con archivos muy grandes
+Excelente
+Buena para la mayoría de juegos
+Archivos pequeños, pérdida visible
+Archivos muy pequeños, imagen pobre
+Nivel de calidad
+Bitrate máximo
+El límite para los momentos movidos
+Ajuste fino
+Mostrar detalles del codificador
+Los valores iniciales sirven a casi todo el mundo
+Usar valores iniciales
+Algunos necesitan una tarjeta NVIDIA. La tuya elige sus propios valores.
+Esfuerzo
+Más esfuerzo se ve mejor con el mismo tamaño, pero ocupa más al codificador
+P1, el más rápido
+P4, equilibrado
+P7, la mejor imagen
+Pensado para
+Baja latencia sacrifica calidad para terminar antes los fotogramas
+Alta calidad
+Baja latencia
+Latencia mínima
+Segunda pasada
+Revisa cada fotograma dos veces para repartir mejor los bits
+No (una pasada)
+Rápida (cuarto de tamaño)
+A fondo (tamaño completo)
+Anticipación
+Planifica 16 fotogramas por adelantado. Usa más memoria de vídeo y las repeticiones terminan un instante antes.
+Calidad adaptativa
+Da detalle donde el ojo lo nota
+Fotogramas B
+Fotogramas que toman datos de ambos lados. Archivos más pequeños con la misma calidad.
+Perfil
+High es el mejor. Los demás son para reproductores muy antiguos.
+Main
+Baseline
+Fotograma clave cada
+Más corto permite buscar y cortar con más precisión, con archivos más grandes
+Automático
+Más opciones del codificador
+Espacio de color
+Rango de color
+Completo se ve lavado o demasiado oscuro en reproductores que lo ignoran
+Limitado
+Completo
+Para expertos, por ejemplo aq-strength=8 max-qp=32
+{}. Nada de este campo se aplica hasta corregirlo.
+Convertir
+Para grabaciones de OBS. Rápido, sin perder calidad, y conserva el original.
+MKV a MP4
+Elegir archivos
+Grabaciones MKV
+{} no se convirtió. {}
+Dónde van los archivos
+Guardar en
+Cambiar
+Abrir
+Una carpeta para cada juego
+Aviso de poco espacio
+La grabación siempre se detiene a tiempo antes de llenar la unidad
+Nombres de archivo
+Ejemplo: {}.mp4
+Patrón del nombre
+Usar el nombre inicial
+Añadir:
+Sin espacios
+Usa guiones bajos en su lugar
+Reemplazar archivos existentes
+Desactivado, se añade un número si el nombre ya existe
+Una grabación nueva con el mismo nombre borra la anterior.
+Grabaciones largas
+No se pierde nada entre medias. Una tecla rápida también puede empezar otro archivo.
+Dividir en varios archivos
+Nunca
+Por duración
+Por tamaño
+Archivo nuevo cada
+Archivo nuevo tras
+Usar el búfer de repetición
+Guarda los últimos momentos en memoria, listos para grabarlos con una tecla
+Duración
+Límite de memoria
+El clip se acorta si fuera a superarlo
+El nombre empieza por
+Se añade delante del nombre habitual
+El nombre termina en
+Con esta calidad, la memoria necesaria depende de lo que haya en pantalla.
+Con esta calidad, {} MB dan para unos {} segundos. Sube el límite para conservar los {}.
+Usa unos {} MB de memoria con la calidad actual.
+Mostrar la vista previa
+Desactivada, la imagen no se dibuja. Las grabaciones no se ven afectadas.
+Fluidez de la vista previa
+Más baja usa menos la tarjeta gráfica
+Descansar durante el juego
+Deja de dibujar la vista previa cuando un juego la tapa
+Mostrar estadísticas
+Procesador, memoria y fotogramas perdidos, sobre la vista previa
+Cambio de escenas
+Lo que ven los espectadores cuando cambias
+Se mueve
+Para deslizar, cubrir y barrer
+Izquierda
+Derecha
+Modo estudio
+Dos imágenes: una para preparar una escena y otra con lo que ven los espectadores
+Intercambiar tras emitir
+En modo estudio, la escena que estaba en el aire pasa a la vista previa
+Mover fuentes
+Ajustar en su sitio
+Mantén Ctrl al arrastrar para hacer lo contrario
+Ajustar a
+Otras fuentes
+Bordes
+Distancia de ajuste
+Lo cerca que tiene que estar
+Preguntas y avisos
+Preguntar antes de detener
+Al hacer clic en el botón. Las teclas rápidas detienen al momento.
+Preguntar antes de salir
+Mientras se graba algo. Se guarda en cualquier caso.
+Aviso de micrófono en silencio
+Avisa una vez si tu micrófono no capta nada durante 30 segundos
+El propio Kestrel
+Ocultar Kestrel en las grabaciones
+Las capturas de pantalla, también en otras aplicaciones, no muestran nada donde está esta ventana
+Importancia para Windows
+Súbela si las grabaciones van a tirones con el procesador al máximo
+Por encima de lo normal
+Normal
+Por debajo de lo normal
+Inactivo
+Actualizaciones
+Esta es la versión {}
+Avisarme de
+Versiones nuevas
+También las previas
+Nada
+Buscar ahora
+No abre ni instala nada por sí solo
+Buscar actualizaciones
+Colores que indican algo
+Para los medidores de sonido y los contornos de las fuentes
+Colores
+Del tema
+Azul y naranja (rojo-verde)
+Turquesa y rojo (azul-amarillo)
+Alto contraste
+Los míos
+Sonido bajo
+Medidor, parte izquierda
+Buen nivel
+Medidor, parte central
+Demasiado alto
+Medidor, parte derecha
+Fuente seleccionada
+Contorno
+Fuente bajo el ratón
+Borde recortado
+OLED Black y Paper, en la página Temas, tienen el mayor contraste entre texto y fondo.
+Movimiento
+Animaciones
+Desactívalas si el movimiento te molesta
+Audio del escritorio
+Micrófono
+Audio del escritorio 2
+Micrófono 2
+Micrófono 3
+Micrófono 4
+Dispositivo predeterminado
+Dispositivo desconectado
+Añadir un micrófono
+Añadir audio del escritorio
+Escucha y medidores
+Donde suenan los canales con \"Escucharte\"
+Escuchar en
+Mantener el volumen en llamadas
+Evita que Windows baje esta reproducción
+Los medidores bajan
+Rápido
+Medio
+Lento
+El pico real también capta lo que pasa entre muestras, con algo más de procesador
+Los medidores muestran
+Pico de muestra
+Pico real
+Grabar {}
+Juegos, música y llamadas
+Dispositivo
+Reducción de ruido
+Quita ventiladores, zumbidos y ruido de teclado
+Suena en tus auriculares. Si ese dispositivo también se graba como audio del escritorio, tu voz sale dos veces.
+Escucharte
+Cuándo se oye
+Siempre
+Mantener para hablar
+Mantener para silenciar
+Espera al soltar
+Conserva el final de la palabra
+Tecla que mantener
+Pistas y calidad de sonido
+Una pista con todo
+Primero la mezcla completa y luego cada dispositivo por separado para editar
+Tú eliges qué va a dónde
+Pistas
+Una
+Separadas
+Bitrate de audio
+Frecuencia de muestreo
+El mismo sonido en ambos oídos
+La mayoría de reproductores solo usa la primera pista. Los editores las muestran todas.
+Pista {}
+Nombre de la pista {}
+Bitrate de la pista {}
+Otra aplicación ya usa esta
+También salta al escribir esta tecla en otras aplicaciones
+Volver al valor inicial
+Añadir otra tecla
+Pulsa las teclas...
+Sin asignar
+Asignar tecla: {}
+Quitar {}
+Buscar una tecla rápida
+Por nombre
+Buscar una tecla rápida por nombre
+Pulsa una tecla...
+Por tecla
+Mostrar todas las teclas rápidas
+Ninguna tecla rápida coincide.
+Cuándo funcionan
+Atender las teclas rápidas
+Siempre, también en juegos
+Solo fuera de Kestrel
+Solo dentro de Kestrel
+Vale cualquier tecla y también los botones extra del ratón. Haz clic en una para cambiarla y pulsa Esc para cancelar.
+Destino
+Servicio
+Si el servidor pide una
+Como una contraseña de tu canal. Se guarda cifrada, solo en este PC.
+Clave de transmisión
+Ocultar la clave
+Mostrar la clave
+Pégala aquí
+Dónde encontrarla en {}
+Abre la página correcta en tu navegador
+Obtener la clave
+Cópiala del servicio. Empieza por rtmp:// o rtmps://
+Déjalo vacío para usar el habitual
+Servidor
+Imagen y sonido
+Tamaño del directo
+Más pequeño necesita menos ancho de banda
+Igual que el vídeo ({}p)
+{} admite hasta {} Mbps. Quédate bien por debajo de tu velocidad de subida.
+Quédate bien por debajo de tu velocidad de subida
+Bitrate del directo
+Es más de lo que acepta {}, así que el directo podría cortarse.
+Formato del directo
+Sonido del directo
+{} recomienda {} kbps como máximo.
+Los espectadores oyen
+Una de tus pistas, por ejemplo sin la música
+Todo
+Los servicios admiten 60 fps como máximo, así que el directo recibe uno de cada dos fotogramas, {} fps. Las grabaciones los conservan todos.
+Al empezar un directo
+Grabar al mismo tiempo
+Con su propia calidad, la de la página Vídeo
+Seguir grabando después
+Desactivado, la grabación termina junto con el directo
+Búfer de repetición en directo
+Lo activa solo durante el directo
+Preguntar antes de empezar
+Preguntar antes de terminar el directo
+Conexión
+Baja el bitrate mientras tu línea va lenta y lo vuelve a subir después
+Adaptarse a la conexión
+Reconectar por sí solo
+Si se corta la conexión
+Primer intento tras
+Espera más tras cada intento fallido, hasta un minuto
+Rendirse tras
+Retraso del directo
+Los espectadores lo ven todo más tarde, para que nadie se aproveche
+Ocupa unos {} MB de memoria durante el directo.
+Conectar por
+Cámbialo solo si no consigues conectar
+Codificador del directo
+Mostrar detalles del codificador del directo
+Los valores iniciales sirven para todos los servicios
+Esfuerzo del directo
+Más esfuerzo se ve mejor, pero ocupa más al codificador
+Anticipación del directo
+Planifica 16 fotogramas por adelantado. Añade un cuarto de segundo de retraso.
+Fotogramas B del directo
+Mejor imagen con el mismo bitrate
+Fotograma clave del directo cada
+Los servicios piden 2 segundos
+Más opciones del codificador del directo
+Cielo azul, colinas verdes
+Curvas y anillos atrevidos
+Luz azul y cristal
+Mosaicos grandes, luz verde
+Cristal negro, luz verde
+Fresco y burbujeante
+Cítricos y rosa
+Azul profundo, borde violeta
+Neón sobre la cuadrícula
+Luz verde, cielo frío
+Brasas en la noche
+Muy, muy abajo
+Bruma morada, centro rosa
+Negro puro, sin brillo
+Neutro y tranquilo
+Rojo sobre negro
+Musgo y corteza
+Verde fósforo
+Azul marino con un marcador amarillo
+Pizarra y escarcha
+Cálido y de bajo contraste
+Tinta sobre blanco
+Rosa primavera
+Luz de día verde suave
+Color de acento
+Acento
+Sustituye el color principal en todos los temas
+Elige cualquier color
+Usar el acento del tema
+Grabación
+Iniciar o detener la grabación
+Pausar o reanudar
+Activar o desactivar el búfer de repetición
+Iniciar o terminar el directo
+Emitir la vista previa
+Activar o desactivar el modo estudio
+Capturas y vista previa
+Capturar la fuente seleccionada
+Activar o desactivar la vista previa
+Reiniciar las estadísticas
+Sonido
+Silenciar o activar {}
+Mantener para hablar: {}
+Mantener para silenciar: {}
+Cambiar de escena
+Ir a {}
+Fuentes en {}
+Mostrar u ocultar {}
+Botón central
+Ratón 4
+Ratón 5
+nunca mejor que esto
+nunca peor que esto
+donde empieza el primer fotograma
+fotogramas de anticipación
+mismos bits en cada intervalo entre fotogramas clave
+permite fotogramas P que nadie usa de referencia
+sin fotogramas clave extra en la anticipación
+siempre el mismo número de fotogramas B
+A \"{}\" le falta un valor, por ejemplo {}=1
+No existe la opción \"{}\"
+{} va de {} a {}
+Micro
+Micro 2
+Micro 3
+Micro 4
+Repetición
+Corte
+Fundido
+A través de negro
+Deslizar
+Cubrir
+Barrer
+Zoom
+Otro servidor
+No se pudieron iniciar los gráficos: {}
+No se pudo cambiar el tamaño del lienzo: {}
+Tu tarjeta gráfica no pudo iniciar este formato de vídeo: {}
+Se usan los ajustes básicos del codificador, porque los detallados no funcionaron: {}
+No hay suficiente memoria de vídeo: {}
+El codificador de vídeo dejó de responder
+No hay espacio libre suficiente para grabar
+No se puede usar {}: {}
+No se puede escribir en {}: {}
+No se pudo empezar otro archivo, así que este continúa: {}
+No se pudo guardar la captura: {}
+No se pudo guardar la captura: {}
+Falló la captura: {}
+Primero selecciona una fuente
+Esta fuente no tiene imagen ahora mismo
+El búfer de repetición aún se está llenando
+Primero activa el búfer de repetición en Ajustes
+No se pudo guardar la repetición: {}
+La unidad está llena
+El codificador de vídeo se detuvo, así que el búfer de repetición está desactivado
+La grabación terminó antes de tiempo: {}. Guardado hasta ese punto: {}
+{} no es una dirección de transmisión. Debe empezar por rtmp:// o rtmps://
+No se encontró {}. Comprueba la conexión a internet
+El servidor no responde
+No fue posible una conexión segura con el servidor
+El servidor rechazó el directo. Comprueba la clave de transmisión
+El servidor rechazó el directo: {}
+Se perdió la conexión con el servidor
+Una dirección vacía
+El servidor envió datos sin sentido
+no habla RTMP
+Esperando un juego a pantalla completa
+La ventana no está abierta
+No se encontró ninguna pantalla
+La página se detuvo
+Necesita Microsoft Edge WebView2, que no está en este PC
+{} está desconectada o en uso
+No se pudo abrir la imagen
+¿Terminar el directo?
+Terminar directo
+Terminar ya
+Terminar el directo
+Terminando el directo
+HEVC se ve mejor con el mismo bitrate, si el servicio lo acepta
+Mono
+320 kbps ocupan unos 140 MB por hora
+709 es lo correcto para HD y superior
+48 kHz es lo adecuado para vídeo. 44,1 kHz es para trabajar con música.
+activado
+desactivado
+Idioma
+Como Windows
+calidad {}
+sin pérdida
+{} en {} archivos
+{}, calidad {}
+{}, sin pérdida
+Fecha, como 2027-01-31
+Hora, como 18-45-02
+Juego en curso, o Recording
+Tamaño de imagen, como 1920x1080
+Nombre de la escena
+Año
+Mes
+Día
+Hora
+Minuto
+Segundo
+De etiqueta
+Brillante y helado
+Última luz
+Bajo la superficie
