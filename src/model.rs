@@ -485,13 +485,40 @@ pub struct ReplaySettings {
     pub seconds: u32,
     /// Hard ceiling on the memory the buffer may use.
     pub max_mb: u32,
+    pub when_full: WhenFull,
+    /// Begin again from nothing once a clip was taken.
+    pub clear_after_save: bool,
     pub prefix: String,
     pub suffix: String,
 }
 
+/// What the replay buffer does once it holds its full length.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, Default)]
+pub enum WhenFull {
+    #[default]
+    StartOver,
+    KeepLatest,
+}
+
+impl ReplaySettings {
+    /// Whether a buffer made for `other` can go on under these settings.
+    pub fn same_buffer(&self, other: &Self) -> bool {
+        let key = |s: &Self| (s.enabled, s.seconds, s.max_mb, s.when_full);
+        key(self) == key(other)
+    }
+}
+
 impl Default for ReplaySettings {
     fn default() -> Self {
-        Self { enabled: false, seconds: 60, max_mb: 512, prefix: "Replay".into(), suffix: String::new() }
+        Self {
+            enabled: false,
+            seconds: 60,
+            max_mb: 512,
+            when_full: WhenFull::StartOver,
+            clear_after_save: true,
+            prefix: "Replay".into(),
+            suffix: String::new(),
+        }
     }
 }
 
@@ -871,6 +898,115 @@ pub enum Updates {
     Off,
 }
 
+/// The finish of the main icons. The drawings are the same in all of them.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
+pub enum IconSet {
+    /// Thin lines.
+    Line,
+    /// Lines, with the details in the accent.
+    TwoTone,
+    /// Lines over a light wash of the accent.
+    Duotone,
+    /// Filled shapes.
+    Solid,
+    /// Filled shapes running from one accent to the other.
+    Gradient,
+    /// Flat drawings in color.
+    Color,
+    /// Lines on a tinted tile.
+    Soft,
+    /// Lines in a thin frame.
+    Outline,
+    /// Lines on a recessed tile.
+    Inset,
+    /// White shapes on colored tiles.
+    Tile,
+    /// Shapes on tiles in the accent.
+    Slab,
+    /// White lines on colored discs.
+    Disc,
+    /// Lines on a pane of clear glass.
+    Glass,
+    /// Polished shapes on dark metal.
+    Metal,
+    /// Shapes on a silver button.
+    Silver,
+    /// Lines of light.
+    Neon,
+    /// Hard squares.
+    Pixel,
+}
+
+impl IconSet {
+    pub const ALL: [(Self, &'static str); 17] = [
+        (Self::Line, "Line"),
+        (Self::TwoTone, "Two-tone"),
+        (Self::Duotone, "Duotone"),
+        (Self::Solid, "Solid"),
+        (Self::Gradient, "Gradient"),
+        (Self::Color, "Flat color"),
+        (Self::Soft, "Soft tile"),
+        (Self::Outline, "Framed"),
+        (Self::Inset, "Recessed"),
+        (Self::Tile, "Colored tile"),
+        (Self::Slab, "Accent tile"),
+        (Self::Disc, "Disc"),
+        (Self::Glass, "Glass"),
+        (Self::Metal, "Metal"),
+        (Self::Silver, "Silver"),
+        (Self::Neon, "Neon"),
+        (Self::Pixel, "Pixel"),
+    ];
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, Default)]
+pub enum Corners {
+    #[default]
+    Theme,
+    Square,
+    Soft,
+    Round,
+}
+
+/// How much of the theme's background picture shows.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, Default)]
+pub enum Backdrop {
+    #[default]
+    Full,
+    Subtle,
+    Off,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, Default)]
+pub enum Typeface {
+    #[default]
+    SegoeUi,
+    Bahnschrift,
+    Calibri,
+    Tahoma,
+    Trebuchet,
+    Verdana,
+    Consolas,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, Default)]
+pub enum DockSize {
+    Small,
+    #[default]
+    Normal,
+    Tall,
+}
+
+/// Where notices appear.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, Default)]
+pub enum Corner {
+    TopLeft,
+    #[default]
+    TopRight,
+    BottomLeft,
+    BottomRight,
+}
+
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct UiSettings {
@@ -881,6 +1017,40 @@ pub struct UiSettings {
     pub theme: String,
     /// Overrides the theme's accent, as RGB.
     pub accent: Option<[u8; 3]>,
+    /// Uses `day_theme` while Windows is in light mode, and `theme` in dark mode.
+    pub follow_windows: bool,
+    pub day_theme: String,
+    /// Overrides the finish of the theme's icons.
+    pub icons: Option<IconSet>,
+    pub corners: Corners,
+    pub backdrop: Backdrop,
+    /// Panels let nothing through.
+    pub solid_panels: bool,
+    /// Highlights on glass and buttons.
+    pub shine: bool,
+    pub typeface: Typeface,
+    /// Size of everything, in percent.
+    pub scale: u32,
+    pub nav_right: bool,
+    pub nav_labels: bool,
+    pub show_scenes: bool,
+    pub show_sources: bool,
+    pub show_mixer: bool,
+    pub dock: DockSize,
+    pub notices: Corner,
+    pub notice_seconds: u32,
+    /// Only mention what went wrong.
+    pub quiet: bool,
+    /// Short tones when a recording starts or stops and when a replay is saved.
+    pub sounds: bool,
+    /// Seconds to count down before a recording starts.
+    pub countdown: u32,
+    pub on_top: bool,
+    pub start_with_windows: bool,
+    pub start_minimized: bool,
+    pub remember_window: bool,
+    /// Left, top, width and height in pixels, and whether it filled the screen.
+    pub window: Option<([i32; 2], [u32; 2], bool)>,
     pub animations: bool,
     pub preview_fps: u32,
     /// Stop drawing the preview while another app covers the screen.
@@ -911,6 +1081,31 @@ impl Default for UiSettings {
         Self {
             theme: "Frutiger Aero".into(),
             accent: None,
+            follow_windows: false,
+            day_theme: "Porcelain".into(),
+            icons: None,
+            corners: Corners::Theme,
+            backdrop: Backdrop::Full,
+            solid_panels: false,
+            shine: true,
+            typeface: Typeface::SegoeUi,
+            scale: 100,
+            nav_right: false,
+            nav_labels: true,
+            show_scenes: true,
+            show_sources: true,
+            show_mixer: true,
+            dock: DockSize::Normal,
+            notices: Corner::TopRight,
+            notice_seconds: 6,
+            quiet: false,
+            sounds: false,
+            countdown: 0,
+            on_top: false,
+            start_with_windows: false,
+            start_minimized: false,
+            remember_window: true,
+            window: None,
             animations: true,
             preview_fps: 60,
             pause_preview_in_game: true,
@@ -1004,6 +1199,9 @@ impl Settings {
         self.replay.max_mb = self.replay.max_mb.clamp(64, 8192);
         self.ui.preview_fps = self.ui.preview_fps.clamp(10, 120);
         self.ui.snap_distance = self.ui.snap_distance.clamp(1, 60);
+        self.ui.scale = self.ui.scale.clamp(80, 150);
+        self.ui.notice_seconds = self.ui.notice_seconds.clamp(2, 30);
+        self.ui.countdown = self.ui.countdown.min(30);
         self.output.split_minutes = self.output.split_minutes.clamp(1, 1440);
         self.output.split_mb = self.output.split_mb.clamp(50, 1_000_000);
         for ch in &mut self.audio.channels {

@@ -590,8 +590,8 @@ impl Worker {
         let replay = self.replay_wanted();
         if self.active.is_some() {
             // Mid-recording, the replay buffer is the one thing that can come and go.
-            if let Some(s) = self.session.as_mut().filter(|s| s.settings.replay != replay) {
-                let buffer = || ReplayBuffer::new(s.info.clone(), replay.seconds, replay.max_mb);
+            if let Some(s) = self.session.as_mut().filter(|s| !s.settings.replay.same_buffer(&replay)) {
+                let buffer = || ReplayBuffer::new(s.info.clone(), &replay);
                 let fresh = replay.enabled.then(buffer);
                 *s.hub.replay.lock() = fresh;
                 s.settings.replay = replay;
@@ -602,7 +602,7 @@ impl Worker {
             let old = &s.settings;
             old.video != self.settings.video
                 || !same_audio(&old.audio, &self.settings.audio)
-                || old.replay != replay
+                || !old.replay.same_buffer(&replay)
         });
         if stale || !replay.enabled {
             self.session = None;
@@ -621,7 +621,7 @@ impl Worker {
             if self.start_session()
                 && let Some(s) = &self.session
             {
-                *s.hub.replay.lock() = Some(ReplayBuffer::new(s.info.clone(), replay.seconds, replay.max_mb));
+                *s.hub.replay.lock() = Some(ReplayBuffer::new(s.info.clone(), &replay));
             }
         }
     }
@@ -980,7 +980,15 @@ impl Worker {
     }
 
     fn save_replay(&mut self) {
-        let clip = self.session.as_ref().and_then(|s| s.hub.replay.lock().as_ref().and_then(|r| r.snapshot()));
+        let clip = self.session.as_ref().and_then(|s| {
+            let mut replay = s.hub.replay.lock();
+            let replay = replay.as_mut()?;
+            let clip = replay.snapshot()?;
+            if self.settings.replay.clear_after_save {
+                replay.clear();
+            }
+            Some(clip)
+        });
         let Some(clip) = clip else {
             let why = if self.settings.replay.enabled {
                 "The replay buffer is still filling up"
@@ -1139,6 +1147,9 @@ impl Worker {
     fn encode(&mut self, now: i64, changed: bool) {
         if let Some(l) = &mut self.live {
             l.session.want_key |= l.streamer.progress.want_key.swap(false, Relaxed);
+        }
+        if let Some(s) = &mut self.session {
+            s.want_key |= s.hub.replay.lock().as_mut().is_some_and(|r| r.wants_key());
         }
         let canvas = self.compositor.canvas_srv.clone();
         let main = self.session.is_some();

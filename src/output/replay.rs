@@ -1,7 +1,8 @@
-//! Keeps the last stretch of encoded video in memory. Nothing touches the disk until a save.
+//! Keeps a stretch of encoded video in memory. Nothing touches the disk until a save.
 
 use super::{Packet, StreamInfo};
 use crate::{
+    model::{ReplaySettings, WhenFull},
     mux::mp4::{Mp4Writer, VideoTrack},
 };
 use std::{collections::VecDeque, fs::File, io, path::Path};
@@ -10,6 +11,10 @@ pub struct ReplayBuffer {
     info: StreamInfo,
     length: i64,
     max_bytes: usize,
+    when_full: WhenFull,
+    /// The next keyframe is where the buffer begins again. Until it comes, the old part stays.
+    starting_over: bool,
+    want_key: bool,
     /// Always begins with a keyframe.
     video: VecDeque<Packet>,
     audio: VecDeque<Packet>,
@@ -17,11 +22,14 @@ pub struct ReplayBuffer {
 }
 
 impl ReplayBuffer {
-    pub fn new(info: StreamInfo, seconds: u32, max_mb: u32) -> Self {
+    pub fn new(info: StreamInfo, s: &ReplaySettings) -> Self {
         Self {
             info,
-            length: seconds as i64 * 10_000_000,
-            max_bytes: max_mb as usize * 1024 * 1024,
+            length: s.seconds as i64 * 10_000_000,
+            max_bytes: s.max_mb as usize * 1024 * 1024,
+            when_full: s.when_full,
+            starting_over: false,
+            want_key: true,
             video: VecDeque::new(),
             audio: VecDeque::new(),
             bytes: 0,
@@ -29,6 +37,9 @@ impl ReplayBuffer {
     }
 
     pub fn push(&mut self, p: Packet) {
+        if self.starting_over && matches!(p, Packet::Video { key: true, .. }) {
+            self.empty();
+        }
         match &p {
             Packet::Video { key: false, .. } if self.video.is_empty() => return,
             Packet::Audio { .. } if self.video.is_empty() => return,
@@ -39,7 +50,37 @@ impl ReplayBuffer {
             Packet::Video { .. } => self.video.push_back(p),
             Packet::Audio { .. } => self.audio.push_back(p),
         }
-        self.trim();
+        match self.when_full {
+            WhenFull::KeepLatest => self.trim(),
+            // One frame early, so the frame that completes the length begins the next round.
+            WhenFull::StartOver if !self.starting_over && self.full() => {
+                self.starting_over = true;
+                self.want_key = true;
+            }
+            WhenFull::StartOver => {}
+        }
+    }
+
+    fn full(&self) -> bool {
+        // Frame times are rounded, hence the few ticks on top.
+        self.duration() + self.info.video.fps.frame_time(1) + 10 >= self.length || self.bytes >= self.max_bytes
+    }
+
+    fn empty(&mut self) {
+        self.video.clear();
+        self.audio.clear();
+        (self.bytes, self.starting_over) = (0, false);
+    }
+
+    /// Forgets everything and begins again from now.
+    pub fn clear(&mut self) {
+        self.empty();
+        self.want_key = true;
+    }
+
+    /// Whether the encoder should make a keyframe, so the buffer can begin right away. True once.
+    pub fn wants_key(&mut self) -> bool {
+        std::mem::take(&mut self.want_key)
     }
 
     fn trim(&mut self) {
@@ -147,9 +188,77 @@ mod tests {
     use crate::{model::Fps, mux::mp4::AudioTrack};
     use std::sync::Arc;
 
-    fn buffer(seconds: u32, mb: u32) -> ReplayBuffer {
+    fn buffer(seconds: u32, max_mb: u32) -> ReplayBuffer {
+        with(ReplaySettings { seconds, max_mb, when_full: WhenFull::KeepLatest, ..Default::default() })
+    }
+
+    fn with(settings: ReplaySettings) -> ReplayBuffer {
         let audio = vec![AudioTrack { name: "Mix".into(), bitrate: 192_000, rate: 48_000 }];
-        ReplayBuffer::new(StreamInfo { video: Default::default(), audio }, seconds, mb)
+        ReplayBuffer::new(StreamInfo { video: Default::default(), audio }, &settings)
+    }
+
+    /// One frame and its sound, at 60 frames a second.
+    fn frame(b: &mut ReplayBuffer, i: u64, key: bool) {
+        let pts = Fps::new(60, 1).frame_time(i);
+        b.push(Packet::Video { data: Arc::new(vec![1; 1000]), pts, dts: pts, key });
+        b.push(Packet::Audio { track: 0, data: [0u8; 100][..].into(), pts });
+    }
+
+    #[test]
+    fn starts_over_each_time_the_length_is_reached() {
+        let mut b = with(ReplaySettings { seconds: 10, ..Default::default() });
+        let (mut restarts, mut before) = (Vec::new(), 0);
+        for i in 0..60 * 35 {
+            frame(&mut b, i, i % 120 == 0);
+            if b.duration() < before {
+                restarts.push(i / 60);
+                assert_eq!((b.video.len(), b.audio.len(), b.bytes()), (1, 1, 1100), "nothing old is left");
+            }
+            before = b.duration();
+            assert!(before < 100_000_000, "never longer than asked: {before}");
+        }
+        assert_eq!(restarts, [10, 20, 30]);
+    }
+
+    #[test]
+    fn asks_for_a_keyframe_instead_of_waiting_for_one() {
+        let mut b = with(ReplaySettings { seconds: 10, ..Default::default() });
+        assert!(b.wants_key(), "to begin at once");
+        assert!(!b.wants_key(), "once is enough");
+        frame(&mut b, 0, true);
+        let mut asked = Vec::new();
+        for i in 1..=605 {
+            // The encoder takes a few frames to deliver it.
+            frame(&mut b, i, asked.first().is_some_and(|a| a + 3 == i));
+            if b.wants_key() {
+                asked.push(i);
+            }
+        }
+        assert_eq!(asked, [599]);
+        assert_eq!(b.video.len(), 4, "went on from the frame that was asked for");
+    }
+
+    #[test]
+    fn starts_over_after_a_save() {
+        let mut b = buffer(10, 512);
+        (0..300).for_each(|i| frame(&mut b, i, i % 120 == 0));
+        let clip = b.snapshot().unwrap();
+        b.clear();
+        assert_eq!((b.duration(), b.bytes()), (0, 0));
+        assert!(b.snapshot().is_none() && b.wants_key());
+        assert_eq!(clip.video.len(), 300, "the clip keeps its frames");
+        frame(&mut b, 300, false);
+        assert_eq!(b.bytes(), 0, "nothing can begin without a keyframe");
+        frame(&mut b, 301, true);
+        frame(&mut b, 302, false);
+        assert_eq!(b.video[0].pts(), Fps::new(60, 1).frame_time(301), "no old frame returns");
+    }
+
+    #[test]
+    fn starts_over_when_memory_runs_out() {
+        let mut b = with(ReplaySettings { seconds: 600, max_mb: 64, ..Default::default() });
+        fill(&mut b, 60 * 120, 100_000);
+        assert!(b.bytes() <= 66 * 1024 * 1024 && b.duration() < 130_000_000, "{} {}", b.bytes(), b.duration());
     }
 
     fn fill(b: &mut ReplayBuffer, frames: u64, size: usize) {
