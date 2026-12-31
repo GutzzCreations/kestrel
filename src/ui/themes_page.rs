@@ -48,7 +48,7 @@ pub fn show(ui: &mut Ui, s: &mut Studio, rect: Rect) {
                         hit.widget_info(|| WidgetInfo::labeled(Role::Button, true, &name));
                         let fill = Color32::from_rgb(a[0], a[1], a[2]);
                         let h = motion::hover(ui, &hit);
-                        aero::orb(ui.painter(), r.center(), 11.0 + h, fill, 1.0);
+                        ui.painter().circle_filled(r.center(), 10.0 + h, fill);
                         if *accent == Some(*a) {
                             ui.painter().circle_stroke(r.center(), 14.0, Stroke::new(2.0, c.text));
                         }
@@ -103,7 +103,7 @@ fn theme_card(ui: &mut Ui, c: &Palette, p: &Palette, name: &str, blurb: &str, si
     let free = Rect::from_min_max(pos2(left, mini.top() + 6.0), pos2(mini.right() - 7.0, split - 5.0));
     let stage = Rect::from_center_size(free.center(), vec2(free.height() * 16.0 / 9.0, free.height()));
     pane(stage);
-    gradient(&paint, stage.shrink(3.0), p.accent, p.accent2);
+    gradient(&paint, stage.shrink(3.0), mix(p.bg0, p.accent, 0.4), mix(p.bg1, p.accent2, 0.3));
     let dock = Rect::from_min_max(pos2(left, split), mini.max - vec2(7.0, 7.0));
     let w = (dock.width() - 8.0) / 3.0;
     for i in 0..3 {
@@ -135,7 +135,7 @@ fn theme_card(ui: &mut Ui, c: &Palette, p: &Palette, name: &str, blurb: &str, si
     paint.text(at + vec2(0.0, 17.0), Align2::LEFT_CENTER, t(blurb), regular(12.0), c.muted);
     if on {
         let dot = pos2(rect.right() - 22.0, rect.bottom() - 25.0);
-        aero::orb(&paint, dot, 11.0, c.accent, 1.0);
+        paint.circle_filled(dot, 10.0, c.accent);
         icon(&paint, dot, icons::CHECK, 10.0, c.on_accent);
     }
     r.clicked()

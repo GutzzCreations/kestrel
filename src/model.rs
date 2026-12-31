@@ -1026,8 +1026,6 @@ pub struct UiSettings {
     pub backdrop: Backdrop,
     /// Panels let nothing through.
     pub solid_panels: bool,
-    /// Highlights on glass and buttons.
-    pub shine: bool,
     pub typeface: Typeface,
     /// Size of everything, in percent.
     pub scale: u32,
@@ -1079,7 +1077,7 @@ pub struct UiSettings {
 impl Default for UiSettings {
     fn default() -> Self {
         Self {
-            theme: "Frutiger Aero".into(),
+            theme: "Obsidian".into(),
             accent: None,
             follow_windows: false,
             day_theme: "Porcelain".into(),
@@ -1087,7 +1085,6 @@ impl Default for UiSettings {
             corners: Corners::Theme,
             backdrop: Backdrop::Full,
             solid_panels: false,
-            shine: true,
             typeface: Typeface::SegoeUi,
             scale: 100,
             nav_right: false,

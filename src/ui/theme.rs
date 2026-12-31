@@ -4,6 +4,7 @@ use super::{
     aero::{GLASS, SHINE},
     art::{Hue, IconSet},
 };
+use crate::model::{Backdrop, Corners, UiSettings};
 use egui::{Color32, CornerRadius, Margin, Shadow, Stroke, Style, Visuals, vec2};
 
 /// How panels, buttons, rows and menus are built.
@@ -25,36 +26,42 @@ pub enum Skin {
     Metal,
     /// Sheets of paper.
     Paper,
+    /// Solid panels with a header strip, like editing software.
+    Pro,
 }
 
-/// What is drawn behind the panels.
+/// What is drawn behind the panels. All of it stays quiet, so the panels lead.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Scene {
     /// Nothing but the background gradient.
     Plain,
-    /// Sky, sun, bubbles and green hills.
-    Meadow,
-    /// Light through water, with rising bubbles.
-    Water,
-    /// Silk ribbons of light.
-    Aurora,
-    /// Bold curves, rings and dots.
-    Swoosh,
+    /// Soft light from two corners.
+    Glow,
+    /// Broad patches of color flowing into each other.
+    Mesh,
+    /// Layered swells along the bottom.
+    Waves,
+    /// A clear sky with light swells of green below.
+    Sky,
+    /// Two ribbons of light.
+    Ribbon,
     /// Beams of light on deep blue.
-    Harmony,
+    Beams,
+    /// Diagonal planes.
+    Slant,
+    /// A fine square grid.
+    Grid,
+    /// A field of small dots.
+    Dots,
+    /// Height lines, as on a map.
+    Contour,
     /// Soft silver light over a mirror floor.
     Dash,
-    /// A setting sun over a neon grid.
-    Grid,
+    /// A grid running to the horizon.
+    Horizon,
     /// Screen scanlines.
     Scan,
-    /// A big moon over dark haze.
-    Moon,
-    /// Sparks rising from below.
-    Embers,
-    /// Drifting petals.
-    Petals,
-    /// Stars in colored gas.
+    /// A few stars in colored haze.
     Stars,
 }
 
@@ -72,10 +79,14 @@ pub struct Look {
     pub gloss: f32,
     /// How far icon colors lean toward the accent.
     pub tint: f32,
+    /// Panels let nothing through.
+    pub solid: bool,
+    /// How much of the scene shows, 0 to 1.
+    pub scenery: f32,
 }
 
 const fn look(scene: Scene, icons: IconSet, skin: Skin, corner: f32, button: f32, gloss: f32, tint: f32) -> Look {
-    Look { scene, icons, skin, corner, button, gloss, tint }
+    Look { scene, icons, skin, corner, button, gloss, tint, solid: false, scenery: 1.0 }
 }
 
 /// Every color the interface uses.
@@ -116,34 +127,50 @@ const fn t(name: &'static str, blurb: &'static str, dark: bool, look: Look, base
 
 /// Background start and end, panel, text, muted text, accent, second accent.
 pub const THEMES: &[Theme] = &[
-    t("Frutiger Aero", "Blue sky, green hills", false, look(Scene::Meadow, IconSet::Gel, Skin::Glass, 12.0, 30.0, 1.0, 0.0), [0x2b9fe6, 0xc9effb, 0xf4fbff, 0x0b2a3f, 0x3b5d73, 0x0a74c9, 0x72c22e]),
-    t("Frutiger Metro", "Bold curves and rings", false, look(Scene::Swoosh, IconSet::Flat, Skin::Flat, 3.0, 3.0, 0.15, 0.0), [0xffffff, 0xd3eff8, 0xfcfeff, 0x17242d, 0x4a5d69, 0xc4216c, 0x1fb4dc]),
-    t("Windows 7", "Blue light and glass", false, look(Scene::Harmony, IconSet::Object, Skin::Seven, 7.0, 3.0, 1.0, 0.0), [0x0f4c93, 0x2f8fd6, 0xffffff, 0x10202f, 0x4b5b6b, 0x1c68b8, 0x5cc3f5]),
-    t("Xbox 360", "Big tiles, green light", false, look(Scene::Dash, IconSet::Sphere, Skin::Dash, 8.0, 6.0, 1.0, 1.0), [0xfbfcfa, 0xd2dace, 0xfdfefd, 0x1d241a, 0x51604a, 0x457f06, 0x9fcf3a]),
-    t("Vista Night", "Black glass, green light", true, look(Scene::Aurora, IconSet::Orb, Skin::Glass, 8.0, 5.0, 1.0, 0.15), [0x02070d, 0x0b3a4c, 0x0e1a24, 0xeaf6fc, 0xa3bccb, 0x45b8f0, 0x74e08c]),
-    t("Deep Reef", "Under the surface", true, look(Scene::Water, IconSet::Bubble, Skin::Glass, 18.0, 30.0, 1.0, 0.3), [0x0a86a8, 0x022742, 0x05293f, 0xe8fbff, 0x9fcad8, 0x36cdf2, 0x63f0b4]),
-    t("Lime Soda", "Fresh and fizzy", false, look(Scene::Water, IconSet::Bubble, Skin::Glass, 18.0, 30.0, 1.0, 0.1), [0x93dc2f, 0xeafbc4, 0xfbfff3, 0x1b2b0c, 0x485e30, 0x397a10, 0x18a9cb]),
-    t("Tangerine Gel", "Citrus and pink", false, look(Scene::Swoosh, IconSet::Candy, Skin::Glass, 16.0, 30.0, 1.0, 0.1), [0xffb45e, 0xfff0cf, 0xfffaf3, 0x35190a, 0x735039, 0xc03f0b, 0xee4a94]),
-    t("Midnight", "Deep blue, violet edge", true, look(Scene::Aurora, IconSet::Frost, Skin::Glass, 12.0, 10.0, 0.7, 0.25), [0x0b0e1a, 0x161c38, 0x151a2b, 0xe8ecfa, 0x98a2c3, 0x7d99ff, 0xa56cff]),
-    t("Synthwave", "Neon over the grid", true, look(Scene::Grid, IconSet::Neon, Skin::Neon, 6.0, 6.0, 0.5, 0.1), [0x160b2e, 0x3a0f4a, 0x22123f, 0xfbe9ff, 0xc0a3db, 0xff5cab, 0x3ce0ff]),
-    t("Aurora", "Green light, cold sky", true, look(Scene::Aurora, IconSet::Duo, Skin::Glass, 16.0, 30.0, 0.8, 0.3), [0x061a1c, 0x12263f, 0x0e2429, 0xe2f7f3, 0x8fb5b0, 0x3de6a8, 0x5aa8ff]),
-    t("Ember", "Coals after dark", true, look(Scene::Embers, IconSet::Molten, Skin::Glass, 10.0, 30.0, 0.9, 0.45), [0x1a0d0a, 0x33150d, 0x24140f, 0xfbeae2, 0xc4a193, 0xff7a3d, 0xffc24b]),
-    t("Abyss", "A long way down", true, look(Scene::Water, IconSet::Porthole, Skin::Glass, 14.0, 30.0, 1.0, 0.45), [0x03121f, 0x062b42, 0x082033, 0xddf1ff, 0x86a9c2, 0x22b8f0, 0x1fe0c4]),
-    t("Nebula", "Purple haze, pink core", true, look(Scene::Stars, IconSet::Duo, Skin::Neon, 14.0, 30.0, 0.7, 0.3), [0x0e0a1f, 0x2a1248, 0x1a1233, 0xefe8ff, 0xac9dd0, 0xa97dff, 0xff7ac8]),
+    t("Obsidian", "Near black, clear blue", true, look(Scene::Plain, IconSet::Solid, Skin::Pro, 7.0, 5.0, 0.0, 0.0), [0x0e0f12, 0x131418, 0x18191e, 0xf0f1f4, 0xa0a4ae, 0x5b8cff, 0x9aa7c4]),
+    t("Studio Light", "Clean gray for daylight", false, look(Scene::Plain, IconSet::Color, Skin::Pro, 8.0, 6.0, 0.0, 0.0), [0xf1f2f4, 0xe6e8eb, 0xffffff, 0x1a1c20, 0x5c626d, 0x1463d8, 0x0d8f84]),
+    t("Slate", "Blue gray, fine grid", true, look(Scene::Grid, IconSet::Duotone, Skin::Pro, 8.0, 6.0, 0.0, 0.2), [0x181c23, 0x1f252e, 0x222934, 0xe9edf3, 0x9fabbc, 0x6ea8ff, 0x7be0c3]),
+    t("Porcelain", "White and quiet blue", false, look(Scene::Glow, IconSet::Line, Skin::Flat, 12.0, 10.0, 0.0, 0.2), [0xf6f7f9, 0xe9edf3, 0xffffff, 0x171b22, 0x596273, 0x3056d3, 0x7a5af5]),
+    t("Broadcast", "Control room, signal red", true, look(Scene::Grid, IconSet::Inset, Skin::Pro, 3.0, 3.0, 0.0, 0.0), [0x0f1113, 0x16191c, 0x1c2024, 0xf1f3f5, 0xa3abb3, 0xff5a3c, 0x46c3ff]),
+    t("Graphite", "Neutral and quiet", true, look(Scene::Plain, IconSet::TwoTone, Skin::Flat, 8.0, 7.0, 0.0, 0.3), [0x16171a, 0x1e2024, 0x222428, 0xecedef, 0xa3a7ae, 0x4fc3b0, 0x8fa8ff]),
     t("OLED Black", "True black, no glow", true, look(Scene::Plain, IconSet::Line, Skin::Flat, 8.0, 8.0, 0.0, 0.0), [0x000000, 0x000000, 0x0c0c0c, 0xf2f2f2, 0x9a9a9a, 0xf2f2f2, 0x8a8a8a]),
-    t("Graphite", "Neutral and quiet", true, look(Scene::Plain, IconSet::Soft, Skin::Flat, 8.0, 7.0, 0.0, 0.3), [0x16171a, 0x1e2024, 0x222428, 0xecedef, 0xa3a7ae, 0x4fc3b0, 0x8fa8ff]),
-    t("Carbon Gold", "Black tie", true, look(Scene::Aurora, IconSet::Metal, Skin::Metal, 6.0, 5.0, 1.0, 0.75), [0x100f0a, 0x211c10, 0x1b1912, 0xf5efdd, 0xb3a988, 0xe8b83a, 0xf5de8b]),
-    t("Blood Moon", "Red on black", true, look(Scene::Moon, IconSet::Eclipse, Skin::Glass, 8.0, 6.0, 0.9, 0.6), [0x120507, 0x2e070d, 0x1f0b0f, 0xfbe6e8, 0xc59aa0, 0xff6b7e, 0xff9a6b]),
-    t("Forest", "Moss and bark", true, look(Scene::Embers, IconSet::Leaf, Skin::Glass, 12.0, 12.0, 0.6, 0.5), [0x0c150e, 0x17281a, 0x142018, 0xe6f2e6, 0x9bb59f, 0x7bc96a, 0xd4c45a]),
+    t("Carbon", "Square and exact", true, look(Scene::Dots, IconSet::Outline, Skin::Pro, 0.0, 0.0, 0.0, 0.0), [0x121212, 0x1a1a1a, 0x1f1f1f, 0xf4f4f4, 0xa8a8a8, 0x4589ff, 0x08bdba]),
+    t("Midnight", "Deep blue, violet edge", true, look(Scene::Glow, IconSet::Soft, Skin::Glass, 12.0, 9.0, 0.35, 0.25), [0x0b0e1a, 0x161c38, 0x151a2b, 0xe8ecfa, 0x98a2c3, 0x7d99ff, 0xa56cff]),
+    t("Harbor", "Teal water, warm lamps", true, look(Scene::Waves, IconSet::TwoTone, Skin::Flat, 10.0, 8.0, 0.0, 0.2), [0x0d1b24, 0x14303c, 0x14262f, 0xe7f1f4, 0x9ab2bb, 0xf2b46a, 0x4fc1d6]),
+    t("Nordic", "Slate and frost", true, look(Scene::Dots, IconSet::Soft, Skin::Flat, 10.0, 8.0, 0.0, 0.0), [0x232a36, 0x2d3748, 0x2e3644, 0xecf0f6, 0xaab6c8, 0x88c7d8, 0xa3be8c]),
+    t("Steel", "Brushed and cool", true, look(Scene::Plain, IconSet::Metal, Skin::Metal, 4.0, 4.0, 0.5, 0.5), [0x14171a, 0x23282d, 0x1d2125, 0xeef2f5, 0xa5afb8, 0xa9bccb, 0xdfe8ee]),
+    t("Mocha", "Warm and low contrast", true, look(Scene::Glow, IconSet::Inset, Skin::Flat, 10.0, 9.0, 0.0, 0.45), [0x1c1512, 0x2c211b, 0x2a201b, 0xf4e9df, 0xbba595, 0xd9a273, 0x8fbfa8]),
+    t("Dusk", "Last light", true, look(Scene::Mesh, IconSet::Gradient, Skin::Glass, 14.0, 11.0, 0.3, 0.35), [0x1b1626, 0x3b2330, 0x272033, 0xf7ecef, 0xb9a5b4, 0xff9e7d, 0xc58bff]),
+    t("Plum", "Soft violet evening", true, look(Scene::Mesh, IconSet::Soft, Skin::Flat, 14.0, 12.0, 0.0, 0.4), [0x1a1220, 0x2c1a34, 0x261b2e, 0xf5ecf8, 0xb8a5c2, 0xd48cf0, 0xff9fb8]),
+    t("Crimson", "Dark with a red edge", true, look(Scene::Slant, IconSet::Slab, Skin::Pro, 5.0, 4.0, 0.0, 0.3), [0x141113, 0x21161a, 0x1f191c, 0xf7eef0, 0xb8a3a9, 0xf0485e, 0xffa3ad]),
+    t("Blood Moon", "Red on black", true, look(Scene::Glow, IconSet::Outline, Skin::Glass, 8.0, 6.0, 0.35, 0.6), [0x120507, 0x2e070d, 0x1f0b0f, 0xfbe6e8, 0xc59aa0, 0xff6b7e, 0xff9a6b]),
+    t("Ember", "Coals after dark", true, look(Scene::Glow, IconSet::Gradient, Skin::Glass, 10.0, 8.0, 0.35, 0.45), [0x1a0d0a, 0x33150d, 0x24140f, 0xfbeae2, 0xc4a193, 0xff7a3d, 0xffc24b]),
+    t("Carbon Gold", "Black tie", true, look(Scene::Contour, IconSet::Metal, Skin::Metal, 6.0, 5.0, 0.6, 0.75), [0x100f0a, 0x211c10, 0x1b1912, 0xf5efdd, 0xb3a988, 0xe8b83a, 0xf5de8b]),
+    t("Cobalt", "Navy with a yellow marker", true, look(Scene::Slant, IconSet::TwoTone, Skin::Flat, 5.0, 5.0, 0.2, 0.0), [0x0a1a33, 0x0f2d5c, 0x10264a, 0xe6f0ff, 0x9bb5db, 0xffc83d, 0x5cc8ff]),
+    t("Solar", "Amber on deep teal", true, look(Scene::Contour, IconSet::Line, Skin::Flat, 8.0, 8.0, 0.0, 0.3), [0x04222b, 0x0a2f3a, 0x0b303b, 0xe9f0ea, 0x93a9a8, 0xe0a92e, 0x3fb8ad]),
+    t("Forest", "Moss and bark", true, look(Scene::Contour, IconSet::Duotone, Skin::Glass, 12.0, 10.0, 0.25, 0.5), [0x0c150e, 0x17281a, 0x142018, 0xe6f2e6, 0x9bb59f, 0x7bc96a, 0xd4c45a]),
+    t("Aurora", "Green light, cold sky", true, look(Scene::Ribbon, IconSet::Gradient, Skin::Glass, 14.0, 11.0, 0.35, 0.3), [0x061a1c, 0x12263f, 0x0e2429, 0xe2f7f3, 0x8fb5b0, 0x3de6a8, 0x5aa8ff]),
+    t("Abyss", "A long way down", true, look(Scene::Waves, IconSet::Outline, Skin::Glass, 14.0, 10.0, 0.35, 0.45), [0x03121f, 0x062b42, 0x082033, 0xddf1ff, 0x86a9c2, 0x22b8f0, 0x1fe0c4]),
+    t("Deep Reef", "Under the surface", true, look(Scene::Waves, IconSet::Slab, Skin::Glass, 16.0, 12.0, 0.4, 0.3), [0x0a6f8c, 0x022742, 0x05293f, 0xe8fbff, 0x9fcad8, 0x36cdf2, 0x63f0b4]),
+    t("Nebula", "Purple haze, pink core", true, look(Scene::Stars, IconSet::Duotone, Skin::Neon, 12.0, 10.0, 0.3, 0.3), [0x0e0a1f, 0x2a1248, 0x1a1233, 0xefe8ff, 0xac9dd0, 0xa97dff, 0xff7ac8]),
+    t("Synthwave", "Neon over the grid", true, look(Scene::Horizon, IconSet::Neon, Skin::Neon, 6.0, 6.0, 0.3, 0.1), [0x160b2e, 0x3a0f4a, 0x22123f, 0xfbe9ff, 0xc0a3db, 0xff5cab, 0x3ce0ff]),
     t("Terminal", "Phosphor green", true, look(Scene::Scan, IconSet::Pixel, Skin::Crt, 0.0, 0.0, 0.0, 1.0), [0x020a04, 0x05180b, 0x07150b, 0xc9ffd6, 0x74b587, 0x33ff77, 0xb6ff3c]),
-    t("Cobalt", "Navy with a yellow marker", true, look(Scene::Swoosh, IconSet::Marker, Skin::Flat, 5.0, 5.0, 0.2, 0.0), [0x0a1a33, 0x0f2d5c, 0x10264a, 0xe6f0ff, 0x9bb5db, 0xffc83d, 0x5cc8ff]),
-    t("Dusk", "Last light", true, look(Scene::Moon, IconSet::Duo, Skin::Glass, 14.0, 30.0, 0.7, 0.35), [0x1b1626, 0x3b2330, 0x272033, 0xf7ecef, 0xb9a5b4, 0xff9e7d, 0xc58bff]),
-    t("Nordic", "Slate and frost", true, look(Scene::Aurora, IconSet::Soft, Skin::Flat, 10.0, 8.0, 0.0, 0.0), [0x232a36, 0x2d3748, 0x2e3644, 0xecf0f6, 0xaab6c8, 0x88c7d8, 0xa3be8c]),
-    t("Mocha", "Warm and low contrast", true, look(Scene::Embers, IconSet::Leather, Skin::Flat, 10.0, 9.0, 0.0, 0.45), [0x1c1512, 0x2c211b, 0x2a201b, 0xf4e9df, 0xbba595, 0xd9a273, 0x8fbfa8]),
+    t("Vista Night", "Black glass, blue light", true, look(Scene::Ribbon, IconSet::Glass, Skin::Glass, 8.0, 5.0, 0.6, 0.15), [0x02070d, 0x0b3a4c, 0x0e1a24, 0xeaf6fc, 0xa3bccb, 0x45b8f0, 0x74e08c]),
+    t("Xbox 360", "Big tiles, green light", false, look(Scene::Dash, IconSet::Silver, Skin::Dash, 8.0, 6.0, 0.5, 1.0), [0xfbfcfa, 0xd2dace, 0xfdfefd, 0x1d241a, 0x51604a, 0x457f06, 0x9fcf3a]),
+    t("Windows 7", "Blue light and glass", false, look(Scene::Beams, IconSet::Color, Skin::Seven, 7.0, 3.0, 0.5, 0.0), [0x0f4c93, 0x2f8fd6, 0xffffff, 0x10202f, 0x4b5b6b, 0x1c68b8, 0x5cc3f5]),
+    t("Frutiger Aero", "Clear sky, fresh green", false, look(Scene::Sky, IconSet::Disc, Skin::Glass, 12.0, 10.0, 0.6, 0.0), [0x4aa9e4, 0xd5effa, 0xf6fbff, 0x0b2a3f, 0x3b5d73, 0x0a74c9, 0x72c22e]),
+    t("Frutiger Metro", "Flat tiles, bold color", false, look(Scene::Slant, IconSet::Tile, Skin::Flat, 0.0, 0.0, 0.15, 0.0), [0xffffff, 0xe2f0f5, 0xfcfeff, 0x17242d, 0x4a5d69, 0xc4216c, 0x1fb4dc]),
     t("Paper", "Ink on white", false, look(Scene::Plain, IconSet::Line, Skin::Paper, 4.0, 4.0, 0.0, 0.0), [0xf4f3ef, 0xe6e4dc, 0xffffff, 0x1e1d1a, 0x66635b, 0x2f5bd8, 0xd9582b]),
-    t("Sakura", "Spring pink", false, look(Scene::Petals, IconSet::Blossom, Skin::Glass, 18.0, 30.0, 0.9, 0.35), [0xfdeef2, 0xf4d8e5, 0xfffafb, 0x3b1f2b, 0x84596b, 0xc22f68, 0x7c5cd6]),
-    t("Arctic", "Bright and icy", false, look(Scene::Aurora, IconSet::Ice, Skin::Glass, 12.0, 9.0, 0.9, 0.0), [0xeaf3fa, 0xd3e3f4, 0xfafdff, 0x10263a, 0x4f6b82, 0x0b6cad, 0x0aa394]),
-    t("Matcha", "Soft green daylight", false, look(Scene::Petals, IconSet::Stamp, Skin::Paper, 12.0, 30.0, 0.3, 0.25), [0xeff4e6, 0xd9e6c6, 0xfbfdf6, 0x1f2b17, 0x5c6e4e, 0x47752a, 0xa0702a]),
+    t("Ivory", "Warm paper, brass ink", false, look(Scene::Contour, IconSet::TwoTone, Skin::Paper, 8.0, 8.0, 0.0, 0.4), [0xf7f3ea, 0xece5d6, 0xfffdf8, 0x2a251c, 0x6e6452, 0x8a5a1c, 0x2f6f63]),
+    t("Sandstone", "Clay and sea glass", false, look(Scene::Slant, IconSet::Outline, Skin::Flat, 6.0, 6.0, 0.0, 0.3), [0xf0e6da, 0xe2d2bf, 0xfcf7f1, 0x2f241a, 0x6f5e4c, 0xa6502a, 0x2f7a78]),
+    t("Arctic", "Bright and icy", false, look(Scene::Waves, IconSet::Glass, Skin::Glass, 12.0, 9.0, 0.5, 0.0), [0xeaf3fa, 0xd3e3f4, 0xfafdff, 0x10263a, 0x4f6b82, 0x0b6cad, 0x0aa394]),
+    t("Lavender", "Pale violet, soft light", false, look(Scene::Mesh, IconSet::Duotone, Skin::Flat, 16.0, 13.0, 0.0, 0.3), [0xf1eefb, 0xe0daf5, 0xfcfbff, 0x231d38, 0x635b80, 0x6a4bc8, 0xc0508f]),
+    t("Sakura", "Spring pink", false, look(Scene::Mesh, IconSet::Soft, Skin::Glass, 16.0, 12.0, 0.4, 0.35), [0xfdeef2, 0xf4d8e5, 0xfffafb, 0x3b1f2b, 0x84596b, 0xc22f68, 0x7c5cd6]),
+    t("Mint", "Cool and airy", false, look(Scene::Dots, IconSet::Disc, Skin::Flat, 14.0, 12.0, 0.0, 0.65), [0xe6f6f0, 0xcfece2, 0xf9fefc, 0x12291f, 0x4c6b60, 0x0c7a5b, 0x2a7fb8]),
+    t("Matcha", "Soft green daylight", false, look(Scene::Dots, IconSet::Slab, Skin::Paper, 12.0, 10.0, 0.0, 0.25), [0xeff4e6, 0xd9e6c6, 0xfbfdf6, 0x1f2b17, 0x5c6e4e, 0x47752a, 0xa0702a]),
+    t("Moss", "Stone and lichen", false, look(Scene::Contour, IconSet::Solid, Skin::Flat, 10.0, 8.0, 0.0, 0.4), [0xe9ece4, 0xd7ddcf, 0xf8faf5, 0x20261c, 0x5b6552, 0x4b6b36, 0x94702c]),
+    t("Lime Soda", "Bright citrus green", false, look(Scene::Waves, IconSet::Tile, Skin::Glass, 14.0, 11.0, 0.5, 0.55), [0xb4e06f, 0xeefad2, 0xfbfff3, 0x1b2b0c, 0x485e30, 0x397a10, 0x18a9cb]),
+    t("Tangerine Gel", "Citrus and pink", false, look(Scene::Mesh, IconSet::Gradient, Skin::Glass, 14.0, 11.0, 0.45, 0.1), [0xffc888, 0xfff0d6, 0xfffaf3, 0x35190a, 0x735039, 0xc03f0b, 0xe03c86]),
 ];
 
 /// Accents offered next to the custom picker.
@@ -232,6 +259,29 @@ pub fn find(name: &str, accent: Option<[u8; 3]>) -> Palette {
     p
 }
 
+/// The theme in use, with everything the user changed about it.
+pub fn dressed(ui: &UiSettings) -> Palette {
+    let day = ui.follow_windows && crate::system::windows_is_light();
+    let mut p = find(if day { &ui.day_theme } else { &ui.theme }, ui.accent);
+    let look = &mut p.look;
+    if let Some(set) = ui.icons {
+        look.icons = set;
+    }
+    match ui.corners {
+        Corners::Theme => {}
+        Corners::Square => (look.corner, look.button) = (0.0, 0.0),
+        Corners::Soft => (look.corner, look.button) = (8.0, 6.0),
+        Corners::Round => (look.corner, look.button) = (16.0, 30.0),
+    }
+    look.solid = ui.solid_panels;
+    look.scenery = match ui.backdrop {
+        Backdrop::Full => 1.0,
+        Backdrop::Subtle => 0.4,
+        Backdrop::Off => 0.0,
+    };
+    p
+}
+
 impl Palette {
     /// Every shade a glass panel can take, given what may be behind it.
     pub fn surfaces(&self) -> Vec<Color32> {
@@ -245,6 +295,7 @@ impl Palette {
             Skin::Dash => all.extend([self.bg0, self.bg1, hex(0xd5dbd2)]),
             Skin::Neon => all.push(mix(self.panel, self.accent, 0.09)),
             Skin::Metal => all.push(mix(self.panel, Color32::WHITE, 0.1)),
+            Skin::Pro => all.push(self.header()),
             _ => {}
         }
         if self.dark {
@@ -267,12 +318,17 @@ impl Palette {
         self.readable(self.accent)
     }
 
+    /// The strip along the top of a panel in the Pro look.
+    pub fn header(&self) -> Color32 {
+        if self.dark { mix(self.panel, Color32::WHITE, 0.045) } else { mix(self.panel, self.text, 0.035) }
+    }
+
     /// The recessed parts of controls and text fields.
     pub fn well(&self) -> Color32 {
         if self.dark { mix(self.panel, Color32::BLACK, 0.4) } else { mix(self.panel, self.accent, 0.1) }
     }
 
-    /// Icon tile colors: full variety in the Frutiger themes, leaning toward the accent elsewhere.
+    /// Icon tile colors: full variety in some themes, leaning toward the accent elsewhere.
     pub fn hue(&self, h: Hue) -> Color32 {
         let base = hex(match h {
             Hue::Blue => 0x1b86dc,
@@ -384,7 +440,7 @@ mod tests {
 
     #[test]
     fn plenty_of_themes_with_unique_names() {
-        assert!(THEMES.len() >= 12);
+        assert!(THEMES.len() >= 40);
         let mut names: Vec<_> = THEMES.iter().map(|t| t.name).collect();
         names.sort();
         names.dedup();

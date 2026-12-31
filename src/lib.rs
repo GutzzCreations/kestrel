@@ -14,6 +14,7 @@ pub mod mux;
 pub mod output;
 pub mod store;
 pub mod stream;
+pub mod system;
 pub mod ui;
 pub mod update;
 pub mod usage;

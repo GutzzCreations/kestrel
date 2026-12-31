@@ -108,7 +108,7 @@ fn window_glass(scale: f32, r: Rect, radius: f32) -> Vec<Shape> {
     ];
     let inner = r.shrink(2.0);
     let room = Rect::from_min_max(pos2(inner.left() + radius * 0.4, inner.top()), pos2(inner.right() - radius * 0.4, inner.bottom()));
-    for (x, w, a) in [(0.06, 0.1, 0.34), (0.2, 0.035, 0.26), (0.62, 0.16, 0.3), (0.84, 0.03, 0.22)] {
+    for (x, w, a) in [(0.08, 0.14, 0.16), (0.66, 0.2, 0.14)] {
         out.push(streak(room, x * r.width(), w * r.width().min(520.0), a));
     }
     out.push(stroke(r, radius, 1.0, fade(hex(0x14304c), 0.75)));
@@ -173,7 +173,7 @@ pub fn pane_shapes(scale: f32, c: &Palette, r: Rect, kind: Pane) -> Vec<Shape> {
             out
         }
         Skin::Flat => {
-            let solid = fade(c.panel, if kind == Pane::Float { 1.0 } else { 0.95 });
+            let solid = fade(c.panel, if kind == Pane::Float || c.look.solid { 1.0 } else { 0.95 });
             let mut out = vec![
                 drop_shadow(r, radius, 2, 10, Color32::from_black_alpha(if c.dark { 70 } else { 34 })),
                 rounded_shape(scale, r, radius, &[(0.0, solid), (1.0, solid)]),
@@ -181,19 +181,19 @@ pub fn pane_shapes(scale: f32, c: &Palette, r: Rect, kind: Pane) -> Vec<Shape> {
             ];
             if titled && c.look.gloss > 0.0 {
                 // The one spot of color, like the edge of a poster.
-                let bar = Rect::from_min_size(r.min, vec2(r.width(), 3.0));
+                let bar = Rect::from_min_size(r.min + vec2(radius, 0.0), vec2(r.width() - 2.0 * radius, 2.0));
                 out.push(rounded_shape(scale, bar, 1.0, &[(0.0, c.accent), (1.0, c.accent)]));
             }
             out
         }
         Skin::Neon => {
             let light = if kind == Pane::Stage { c.accent2 } else { c.accent };
-            let body = [(0.0, fade(mix(c.panel, light, 0.09), 0.9)), (0.4, fade(c.panel, 0.88)), (1.0, fade(mix(c.panel, BLACK, 0.25), 0.9))];
+            let see = if c.look.solid { 1.0 } else { 0.9 };
+            let body = [(0.0, fade(mix(c.panel, light, 0.05), see)), (0.4, fade(c.panel, see)), (1.0, fade(mix(c.panel, BLACK, 0.15), see))];
             vec![
-                drop_shadow(r, radius, 0, 18, fade(light, 0.3)),
+                drop_shadow(r, radius, 0, 16, fade(light, 0.13)),
                 rounded_shape(scale, r, radius, &body),
-                stroke(r.expand(0.5), radius, 2.5, fade(light, 0.25)),
-                stroke(r, radius, 1.0, mix(light, WHITE, 0.25)),
+                stroke(r, radius, 1.0, mix(c.border, light, 0.6)),
             ]
         }
         Skin::Crt => {
@@ -213,9 +213,8 @@ pub fn pane_shapes(scale: f32, c: &Palette, r: Rect, kind: Pane) -> Vec<Shape> {
             let mut out = vec![
                 drop_shadow(r, radius, 4, 16, Color32::from_black_alpha(150)),
                 rounded_shape(scale, r, radius, &[(0.0, mix(c.panel, WHITE, 0.1)), (0.12, mix(c.panel, WHITE, 0.03)), (1.0, mix(c.panel, BLACK, 0.3))].map(|(t, k)| (t, fade(k, 0.96)))),
-                stroke(r, radius, 1.0, mix(c.accent, BLACK, 0.55)),
-                stroke(r.shrink(1.0), radius - 1.0, 1.0, mix(c.accent2, c.accent, 0.6)),
-                stroke(r.shrink(2.0), radius - 2.0, 1.0, Color32::from_black_alpha(170)),
+                stroke(r, radius, 1.0, mix(c.panel, c.accent, 0.42)),
+                stroke(r.shrink(1.0), radius - 1.0, 1.0, fade(WHITE, 0.05)),
             ];
             if titled {
                 let y = r.top() + TITLE - 1.0;
@@ -233,6 +232,20 @@ pub fn pane_shapes(scale: f32, c: &Palette, r: Rect, kind: Pane) -> Vec<Shape> {
                 let y = r.top() + TITLE - 1.0;
                 out.push(Shape::hline(r.left() + 14.0..=r.right() - 14.0, y, Stroke::new(1.0, fade(c.border, 0.9))));
             }
+            out
+        }
+        Skin::Pro => {
+            let mut out = vec![
+                drop_shadow(r, radius, 1, 6, Color32::from_black_alpha(if c.dark { 70 } else { 24 })),
+                rounded_shape(scale, r, radius, &[(0.0, c.panel), (1.0, c.panel)]),
+            ];
+            if titled {
+                let end = ((TITLE - 1.0) / r.height()).min(1.0);
+                let none = Color32::TRANSPARENT;
+                out.push(rounded_shape(scale, r, radius, &[(0.0, c.header()), (end, c.header()), ((end + 0.001).min(1.0), none), (1.0, none)]));
+                out.push(Shape::hline(r.x_range(), r.top() + TITLE - 1.0, Stroke::new(1.0, c.border)));
+            }
+            out.push(stroke(r, radius, 1.0, c.border));
             out
         }
         Skin::Glass => {
@@ -253,7 +266,7 @@ pub fn title(c: &Palette, text: &str) -> String {
     match c.look.skin {
         Skin::Dash => text.to_lowercase(),
         Skin::Flat if c.look.gloss > 0.0 && !c.dark => text.to_lowercase(),
-        Skin::Crt | Skin::Metal => text.to_uppercase(),
+        Skin::Crt => text.to_uppercase(),
         _ => text.to_string(),
     }
 }
@@ -264,7 +277,7 @@ pub fn title_font(c: &Palette, size: f32) -> FontId {
         Skin::Dash => regular(size + 4.0),
         Skin::Flat if c.look.gloss > 0.0 && !c.dark => regular(size + 3.0),
         Skin::Seven => regular(size),
-        Skin::Metal | Skin::Crt => bold(size - 1.5),
+        Skin::Crt => bold(size - 1.5),
         _ => bold(size),
     }
 }
@@ -357,6 +370,10 @@ pub fn button_shapes(scale: f32, c: &Palette, r: Rect, radius: f32, lift: f32, p
             ]
         }
         Skin::Flat => vec![rounded_shape(scale, r, radius, &flat(mix(k, c.accent, 0.12 * press)))],
+        Skin::Pro => vec![
+            rounded_shape(scale, r, radius, &flat(mix(k, c.accent, 0.12 * press))),
+            stroke(r, radius, 1.0, fade(mix(c.border, c.text, 0.06 + 0.14 * lift), alpha)),
+        ],
         Skin::Paper => vec![
             rounded_shape(scale, r, radius, &flat(mix(c.panel, k, lift.max(press)))),
             stroke(r, radius, 1.0, fade(mix(c.border, c.accent, lift * 0.7), alpha)),
@@ -392,9 +409,9 @@ pub fn strong(p: &Painter, c: &Palette, r: Rect, radius: f32, color: Color32, li
     let flat = |k: Color32| [(0.0, fade(k, alpha)), (1.0, fade(k, alpha))];
     let k = mix(color, BLACK, 0.14 * press);
     match c.look.skin {
-        Skin::Flat | Skin::Paper => rounded(p, r, radius, &flat(mix(k, readable_on(color), 0.1 * lift * (1.0 - press)))),
+        Skin::Flat | Skin::Pro | Skin::Paper => rounded(p, r, radius, &flat(mix(k, readable_on(color), 0.1 * lift * (1.0 - press)))),
         Skin::Neon => {
-            p.add(drop_shadow(r, radius, 0, 18, fade(color, (0.45 + 0.35 * lift) * alpha)));
+            p.add(drop_shadow(r, radius, 0, 14, fade(color, (0.16 + 0.2 * lift) * alpha)));
             rounded(p, r, radius, &[(0.0, fade(mix(k, WHITE, 0.22), alpha)), (1.0, fade(k, alpha))]);
             p.add(stroke(r, radius, 1.2, fade(mix(color, WHITE, 0.55), alpha)));
         }
@@ -404,9 +421,9 @@ pub fn strong(p: &Painter, c: &Palette, r: Rect, radius: f32, color: Color32, li
         Skin::Metal => {
             p.add(drop_shadow(r, radius, 2, 6, Color32::from_black_alpha((130.0 * alpha) as u8)));
             let up = |t| fade(mix(k, WHITE, t), alpha);
-            rounded(p, r, radius, &[(0.0, up(0.45 + 0.2 * lift)), (0.3, up(0.12)), (0.7, up(0.0)), (1.0, up(0.22))]);
+            rounded(p, r, radius, &[(0.0, up(0.2 + 0.12 * lift)), (0.5, up(0.05)), (1.0, up(0.0))]);
             p.add(stroke(r, radius, 1.0, fade(mix(color, BLACK, 0.45), alpha)));
-            p.add(stroke(r.shrink(1.0), radius - 1.0, 1.0, fade(WHITE, 0.35 * alpha)));
+            p.add(stroke(r.shrink(1.0), radius - 1.0, 1.0, fade(WHITE, 0.16 * alpha)));
         }
         Skin::Dash => {
             if lift > 0.0 {
@@ -492,7 +509,7 @@ pub fn row(p: &Painter, c: &Palette, r: Rect, hover: f32, on: f32) {
             }
         }
         Skin::Crt => rounded(p, r, 0.0, &[(0.0, fade(c.accent, a.max(on))), (1.0, fade(c.accent, a.max(on)))].map(|(t, k)| (t, if on > 0.0 { k } else { fade(c.accent, 0.18 * hover) }))),
-        Skin::Flat | Skin::Paper => {
+        Skin::Flat | Skin::Pro | Skin::Paper => {
             let radius = c.look.button.min(8.0);
             let k = fade(c.accent, 0.07 * hover + 0.15 * on);
             rounded(p, r, radius, &[(0.0, k), (1.0, k)]);
@@ -505,7 +522,7 @@ pub fn row(p: &Painter, c: &Palette, r: Rect, hover: f32, on: f32) {
             let radius = c.look.button.min(8.0);
             rounded(p, r, radius, &[(0.0, fade(c.accent, 0.06 * a)), (1.0, fade(c.accent, 0.24 * a))]);
             if on > 0.0 {
-                p.add(drop_shadow(r, radius, 0, 12, fade(c.accent, 0.35 * on)));
+                p.add(drop_shadow(r, radius, 0, 10, fade(c.accent, 0.14 * on)));
             }
             p.add(stroke(r, radius, 1.2, fade(mix(c.accent, WHITE, 0.25), a)));
         }
@@ -530,7 +547,7 @@ pub fn groove(p: &Painter, c: &Palette, r: Rect, radius: f32, alpha: f32) {
             rounded(p, r, radius, &[(0.0, fade(hex(0xb4bdb0), alpha)), (0.4, fade(hex(0xd5dbd1), alpha)), (1.0, fade(hex(0xe6eae3), alpha))]);
             p.add(stroke(r, radius, 1.0, fade(hex(0x98a394), alpha)));
         }
-        Skin::Flat => rounded(p, r, radius, &flat(base)),
+        Skin::Flat | Skin::Pro => rounded(p, r, radius, &flat(base)),
         Skin::Paper => {
             rounded(p, r, radius, &flat(mix(c.panel, c.text, 0.05)));
             p.add(stroke(r, radius, 1.0, fade(c.border, alpha)));
@@ -560,12 +577,12 @@ pub fn filled(p: &Painter, c: &Palette, r: Rect, radius: f32, alpha: f32) {
         }
         Skin::Glass => aero::gel(p, c, r, radius, c.accent, 0.0, 0.0, alpha),
         Skin::Neon => {
-            p.add(drop_shadow(r, radius, 0, 10, fade(c.accent, 0.6 * alpha)));
+            p.add(drop_shadow(r, radius, 0, 8, fade(c.accent, 0.3 * alpha)));
             rounded(p, r, radius, &[(0.0, fade(mix(c.accent, WHITE, 0.35), alpha)), (1.0, fade(c.accent, alpha))]);
         }
         Skin::Metal => rounded(p, r, radius, &[(0.0, fade(c.accent2, alpha)), (1.0, fade(mix(c.accent, BLACK, 0.25), alpha))]),
         Skin::Crt => rounded(p, r, 0.0, &[(0.0, fade(c.accent, alpha)), (1.0, fade(c.accent, alpha))]),
-        Skin::Flat | Skin::Paper => rounded(p, r, radius, &[(0.0, fade(c.accent, alpha)), (1.0, fade(c.accent, alpha))]),
+        Skin::Flat | Skin::Pro | Skin::Paper => rounded(p, r, radius, &[(0.0, fade(c.accent, alpha)), (1.0, fade(c.accent, alpha))]),
     }
 }
 
@@ -586,13 +603,13 @@ pub fn thumb(p: &Painter, c: &Palette, center: Pos2, size: f32, hover: f32, pres
                 rounded(p, r, 2.0, &[(0.0, fade(c.panel, 1.0 - alpha)), (1.0, fade(c.panel, 1.0 - alpha))]);
             }
         }
-        Skin::Flat => round(if c.dark { mix(c.text, c.accent, 0.12) } else { WHITE }),
+        Skin::Flat | Skin::Pro => round(if c.dark { mix(c.text, c.accent, 0.12) } else { WHITE }),
         Skin::Paper => {
             round(c.panel);
             p.add(stroke(around, size, 1.5, fade(c.accent, alpha)));
         }
         Skin::Neon => {
-            p.add(drop_shadow(around, size, 0, 12, fade(c.accent, 0.9 * alpha)));
+            p.add(drop_shadow(around, size, 0, 8, fade(c.accent, 0.4 * alpha)));
             rounded(p, around, size, &[(0.0, fade(WHITE, alpha)), (1.0, fade(mix(c.accent, WHITE, 0.6), alpha))]);
         }
         Skin::Crt => {
@@ -642,7 +659,7 @@ pub fn mini(p: &Painter, c: &Palette, r: Rect) {
             let line = match skin {
                 Skin::Neon | Skin::Crt => c.accent,
                 Skin::Metal => mix(c.accent, BLACK, 0.25),
-                Skin::Flat | Skin::Paper => c.border,
+                Skin::Flat | Skin::Pro | Skin::Paper => c.border,
                 _ => mix(c.border, c.accent, 0.35),
             };
             rounded(p, r, radius, &flat(fade(c.panel, aero::GLASS)));
@@ -657,7 +674,7 @@ pub fn big_tile(p: &Painter, c: &Palette, r: Rect, icon: Icon, hue: Hue, name: &
     let r = r.shrink(1.0 + 1.5 * press);
     let lit = on.max(hover * 0.5);
     if lit > 0.0 {
-        p.add(drop_shadow(r, 8.0, 0, 20, fade(c.accent2, 0.85 * lit)));
+        p.add(drop_shadow(r, 8.0, 0, 20, fade(c.accent2, 0.55 * lit)));
     }
     p.extend(pane_shapes(p.pixels_per_point(), c, r, Pane::Box));
     // Light from below, stronger under the chosen tile.

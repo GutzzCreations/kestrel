@@ -114,7 +114,7 @@ fn arc(c: Pos2, r: f32, from: f32, to: f32, steps: usize) -> Vec<Pos2> {
 }
 
 /// How one shape joins the ones before it.
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, Debug)]
 pub enum Op {
     Add(&'static str),
     Cut(&'static str),
@@ -295,18 +295,22 @@ impl Canvas {
     /// Turns the picture into hard squares of `cell` pixels.
     pub fn pixelate(&mut self, cell: usize) {
         let n = self.n;
-        for y in (0..n).step_by(cell) {
-            for x in (0..n).step_by(cell) {
-                let place = |i: usize| (y + i / cell).min(n - 1) * n + (x + i % cell).min(n - 1);
-                let mut mean = [0.0; 4];
-                for i in 0..cell * cell {
-                    let p = self.px[place(i)];
-                    (0..4).for_each(|k| mean[k] += p[k] / (cell * cell) as f32);
-                }
-                let hard = if mean[3] > 0.42 { mean.map(|v| v / mean[3]) } else { [0.0; 4] };
-                (0..cell * cell).for_each(|i| self.px[place(i)] = hard);
+        // Squares spread out from the middle, so what is even stays even.
+        let shift = (cell - (n / 2) % cell) % cell;
+        let mut out = vec![[0.0; 4]; self.px.len()];
+        let groups = (n + shift).div_ceil(cell);
+        for (gy, gx) in (0..groups).flat_map(|y| (0..groups).map(move |x| (y, x))) {
+            let span = |g: usize| (g * cell).saturating_sub(shift)..((g + 1) * cell - shift).min(n);
+            let mut mean = [0.0; 4];
+            for (y, x) in span(gy).flat_map(|y| span(gx).map(move |x| (y, x))) {
+                (0..4).for_each(|k| mean[k] += self.px[y * n + x][k] / (cell * cell) as f32);
+            }
+            let hard = if mean[3] > 0.45 { mean.map(|v| v / mean[3]) } else { [0.0; 4] };
+            for (y, x) in span(gy).flat_map(|y| span(gx).map(move |x| (y, x))) {
+                out[y * n + x] = hard;
             }
         }
+        self.px = out;
     }
 
     pub fn image(&self) -> ColorImage {

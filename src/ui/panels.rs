@@ -2,7 +2,6 @@
 
 use crate::lang::t;
 use super::{
-    aero,
     art::{self, Hue, Icon},
     app::{Page, Studio},
     editor::Editor,
@@ -481,19 +480,22 @@ pub fn controls(ui: &mut Ui, s: &mut Studio, rect: Rect) {
         let color = mix(c.accent, red, on);
         skin::strong(ui.painter(), &c, big, c.look.button.min(29.0), color, h, press, 1.0);
         let ink = super::theme::readable_on(color);
-        // A glossy red ball that turns into a stop square while recording.
+        // A record mark that turns into a stop square while recording.
         let mark = big.left_center() + vec2(29.0, 0.0);
         let ring = c.look.skin == Skin::Dash;
         let small = if ring { 0.62 } else { 1.0 };
         if ring {
             skin::ring(ui.painter(), mark, 20.0, on * std::f32::consts::TAU, 1.0 + 3.0 * on, mix(c.accent2, Color32::from_rgb(0xff, 0x50, 0x40), on));
         }
-        if on < 1.0 {
-            aero::orb(ui.painter(), mark, 13.0 * small, Color32::from_rgb(0xe8, 0x20, 0x2e), 1.0 - on);
+        if ring {
+            ui.painter().circle_filled(mark, 7.5, fade(Color32::from_rgb(0xd8, 0x24, 0x30), 1.0 - on));
+        } else {
+            ui.painter().circle_stroke(mark, 10.0, Stroke::new(1.8, fade(ink, 1.0 - on)));
+            ui.painter().circle_filled(mark, 5.4, fade(ink, 1.0 - on));
         }
-        let square = Rect::from_center_size(mark, Vec2::splat(17.0 * small));
+        let square = Rect::from_center_size(mark, Vec2::splat(15.0 * small));
         let stop = if ring { color } else { ink };
-        ui.painter().rect_filled(square, 4.0 * small, fade(stop, on));
+        ui.painter().rect_filled(square, 3.0 * small, fade(stop, on));
         let at = big.left_center() + vec2(54.0, 0.0);
         if recording {
             let time = clock(s.stats.seconds);
