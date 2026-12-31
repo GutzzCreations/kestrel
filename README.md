@@ -11,12 +11,15 @@ https://github.com/user-attachments/assets/bb4b256d-9f3f-4525-bbec-d4e428609999
 
 - **Sources:** games, windows, screens, webcams, web pages, images, text and colors, arranged in scenes
 - **Recording:** H.264 or HEVC in MP4, up to 4K and 120 fps, with pause, chapter markers and file splitting
-- **Replay buffer:** saves the last moments after they happened
+- **Replay buffer:** keeps what just happened, ready to save with a hotkey. It starts over when it is full
+  and after each saved clip, or keeps the latest moments if you prefer
 - **Streaming:** Twitch, YouTube, Kick, Facebook, Restream and custom servers, and it can record at the same time
 - **Studio mode:** prepare a scene before viewers see it, with transitions
 - **Sound:** mixer, noise suppression, push to talk and separate tracks
 - **Global hotkeys, searchable settings, English and Spanish**
-- **28 themes,** each with its own icons and panels, all drawn in code
+- **44 themes,** each with its own icons and panels, all drawn in code
+- **Make it yours:** 17 icon styles, accent color, corners, backdrop, typeface, interface size, a theme for
+  day and one for night, and a layout you can rearrange
 
 | Xbox 360 | Windows 7 |
 |---|---|
