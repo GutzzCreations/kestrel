@@ -134,7 +134,7 @@ pub fn line(g: Glyph) -> Vec<Op> {
         Glyph::Right => &[L("M -7.6 0 L 7.2 0", W), L("M 1.8 -5.6 L 7.4 0 L 1.8 5.6", W)],
         Glyph::Up => &[L("M 0 7.6 L 0 -7.2", W), L("M -5.6 -1.8 L 0 -7.4 L 5.6 -1.8", W)],
         Glyph::Down => &[L("M 0 -7.6 L 0 7.2", W), L("M -5.6 1.8 L 0 7.4 L 5.6 1.8", W)],
-        Glyph::Chevron => &[L("M -6.2 -3 L 0 3.2 L 6.2 -3", 2.0)],
+        Glyph::Chevron => &[L("M -6.6 -3.3 L 0 3.4 L 6.6 -3.3", 2.1)],
     };
     own.to_vec()
 }

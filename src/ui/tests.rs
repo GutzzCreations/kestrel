@@ -13,7 +13,7 @@ use crate::{
     gpu::Gpu,
     hotkeys::Action,
     model::{
-        AudioChannel, Codec, ColorPreset, Item, Layout, Project, Quality, Rate, Service, Settings, SourceKind, Split, Talk,
+        AudioChannel, Codec, ColorPreset, Corner, DockSize, IconSet, Typeface, UiSettings, Item, Layout, Project, Quality, Rate, Service, Settings, SourceKind, Split, Talk,
         TrackLayout, Transform,
     },
     mux::mp4::{AudioTrack, Mp4Writer, VideoTrack},
@@ -71,7 +71,7 @@ impl Rig {
         };
         let renderer = Renderer::new(&gpu, hwnd.0 as isize, (SIZE.0 as u32, SIZE.1 as u32)).unwrap();
         let ctx = egui::Context::default();
-        ctx.set_fonts(fonts());
+        ctx.set_fonts(fonts(Default::default()));
         ctx.enable_accesskit();
         let sent = Sent::new(&project, &settings);
         let s = Studio::new(project, settings, engine.shared.clone(), Default::default(), Arc::new(|| {}));
@@ -106,7 +106,7 @@ impl Rig {
         }
         self.s.stats = self.engine.shared.stats.lock().clone();
         self.s.items = self.engine.shared.items.lock().clone();
-        self.s.palette = theme::find(&self.s.settings.ui.theme, self.s.settings.ui.accent);
+        self.s.palette = theme::dressed(&self.s.settings.ui);
         self.ctx.set_global_style(style(&self.s.palette, self.s.settings.ui.animations));
         self.time += 0.05;
         let mut input = RawInput {
@@ -922,4 +922,119 @@ fn small_windows_and_sharp_screens_fit() {
             r.save(&format!("small-{slug}-{scale}"));
         }
     }
+}
+
+#[test]
+fn the_replay_buffer_starts_over_after_a_save_and_when_full() {
+    let mut r = Rig::new(|p, s| {
+        demo(p);
+        s.replay.enabled = true;
+        s.replay.seconds = 5;
+        s.output.folder = Some(std::env::temp_dir().join("kestrel test replay reset"));
+    });
+    r.wait("three seconds", |r| r.s.stats.replay_seconds > 3.0);
+    let before = r.s.stats.replay_seconds;
+    r.click("Save replay");
+    r.wait("a clip", |r| !r.saved.is_empty());
+    r.wait("a fresh start", |r| r.s.stats.replay_seconds < before - 1.5);
+    // Then it fills up, and starts over by itself instead of staying full.
+    r.wait("nearly full", |r| r.s.stats.replay_seconds > 4.0);
+    r.wait("a fresh start when full", |r| r.s.stats.replay_seconds < 1.5);
+    // Renaming clips is no reason to lose what is there.
+    r.wait("two seconds", |r| r.s.stats.replay_seconds > 2.0);
+    r.s.settings.replay.prefix = "Clip ".into();
+    let start = Instant::now();
+    while start.elapsed() < Duration::from_millis(600) {
+        std::thread::sleep(Duration::from_millis(15));
+        r.frame(vec![]);
+        assert!(r.s.stats.replay_seconds > 1.8, "lost the buffer");
+    }
+    let _ = std::fs::remove_file(&r.saved[0]);
+}
+
+#[test]
+fn a_countdown_runs_before_recording_and_can_be_cancelled() {
+    let mut r = Rig::new(|p, s| {
+        demo(p);
+        s.ui.countdown = 1;
+        s.ui.confirm_stop = false;
+        s.output.folder = Some(std::env::temp_dir().join("kestrel test countdown"));
+    });
+    r.click("Start recording");
+    assert!(r.has("Cancel the countdown") && !r.s.stats.recording);
+    r.click("Cancel the countdown");
+    assert!(r.has("Start recording") && r.s.countdown.is_none());
+    r.click("Start recording");
+    r.wait("recording", |r| r.s.stats.recording && r.s.stats.seconds > 0.6);
+    r.click("Stop recording");
+    r.wait("a file", |r| !r.saved.is_empty());
+    let _ = std::fs::remove_file(&r.saved[0]);
+}
+
+#[test]
+fn the_layout_can_be_changed() {
+    let mut r = Rig::new(|p, _| demo(p));
+    r.wait("sources", |r| r.s.items.len() == 4);
+    assert!(r.find("Settings").center().x < 100.0);
+    r.s.settings.ui.nav_right = true;
+    r.s.settings.ui.show_scenes = false;
+    r.settle();
+    assert!(r.find("Settings").center().x > 1200.0);
+    assert!(!r.has("Add scene") && r.has("Add source") && r.has("Audio settings"));
+    r.save("layout-right");
+    (r.s.settings.ui.show_sources, r.s.settings.ui.show_mixer, r.s.settings.ui.nav_labels) = (false, false, false);
+    r.settle();
+    assert!(!r.has("Add source") && r.has("Start recording"));
+    r.save("layout-bare");
+    r.s.settings.ui = UiSettings { theme: "Windows 7".into(), nav_labels: false, ..Default::default() };
+    for (dock, notices) in [(DockSize::Small, Corner::BottomLeft), (DockSize::Tall, Corner::TopLeft)] {
+        (r.s.settings.ui.dock, r.s.settings.ui.notices) = (dock, notices);
+        r.resize((980.0, 640.0), 1.0);
+        r.s.event(News::Error("Something to read".into()));
+        r.settle();
+        let window = Rect::from_min_size(Pos2::ZERO, vec2(980.0, 640.0));
+        for name in ["Start recording", "Save replay", "Go live", "Dismiss"] {
+            assert!(window.contains_rect(r.find(name)), "{name} leaves the window with {dock:?}");
+        }
+        r.save(&format!("layout-{dock:?}").to_lowercase());
+    }
+}
+
+#[test]
+fn looks_can_be_customized() {
+    let mut r = Rig::new(|p, _| demo(p));
+    r.wait("sources", |r| r.s.items.len() == 4);
+    r.click("Themes");
+    r.click("Light");
+    assert!(r.has("Porcelain") && !r.has("Obsidian"));
+    r.save("themes-light");
+    r.click("Customize");
+    r.save("customize");
+    r.click("Duotone");
+    assert_eq!(r.s.palette.look.icons, IconSet::Duotone);
+    r.click("Round");
+    assert_eq!(r.s.palette.look.corner, 16.0);
+    r.save("customize-round");
+    r.scroll(-900.0);
+    r.save("customize-2");
+    r.s.page = Page::Studio;
+    for (face, name) in Typeface::ALL {
+        let f = fonts(face);
+        assert!(f.font_data.contains_key("regular") && f.font_data.contains_key("bold"), "{name}");
+        r.ctx.set_fonts(f);
+        r.settle();
+        r.save(&format!("font-{face:?}").to_lowercase());
+    }
+}
+
+#[test]
+fn ctrl_plus_and_minus_change_the_size() {
+    let mut r = Rig::new(|_, _| {});
+    r.key(Key::Minus, Modifiers::COMMAND);
+    assert_eq!(r.s.settings.ui.scale, 90);
+    r.key(Key::Plus, Modifiers::COMMAND);
+    r.key(Key::Plus, Modifiers::COMMAND);
+    assert_eq!(r.s.settings.ui.scale, 110);
+    r.key(Key::Num0, Modifiers::COMMAND);
+    assert_eq!(r.s.settings.ui.scale, 100);
 }

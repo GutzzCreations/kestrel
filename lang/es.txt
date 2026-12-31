@@ -322,10 +322,8 @@ Por tamaño
 Archivo nuevo cada
 Archivo nuevo tras
 Usar el búfer de repetición
-Guarda los últimos momentos en memoria, listos para grabarlos con una tecla
 Duración
 Límite de memoria
-El clip se acorta si fuera a superarlo
 El nombre empieza por
 Se añade delante del nombre habitual
 El nombre termina en
@@ -540,12 +538,8 @@ Mejor imagen con el mismo bitrate
 Fotograma clave del directo cada
 Los servicios piden 2 segundos
 Más opciones del codificador del directo
-Cielo azul, colinas verdes
-Curvas y anillos atrevidos
 Luz azul y cristal
 Mosaicos grandes, luz verde
-Cristal negro, luz verde
-Fresco y burbujeante
 Cítricos y rosa
 Azul profundo, borde violeta
 Neón sobre la cuadrícula
@@ -687,3 +681,113 @@ De etiqueta
 Brillante y helado
 Última luz
 Bajo la superficie
+Tu aspecto
+Todos
+Oscuros
+Claros
+Personalizar
+Iconos
+Estilo de los iconos
+Cada tema tiene el suyo. Lo que elijas aquí vale para todos.
+Línea
+Dos tonos
+Duotono
+Sólido
+Degradado
+Color plano
+Mosaico suave
+Con marco
+Hundido
+Mosaico de color
+Mosaico de acento
+Disco
+Cristal
+Metal
+Plata
+Neón
+Píxel
+Forma y superficie
+Esquinas
+Rectas
+Suaves
+Redondas
+Fondo
+La imagen detrás de los paneles
+Sutil
+Paneles opacos
+No se ve nada a través de ellos
+Texto y tamaño
+Tipo de letra
+Tamaño de la interfaz
+Ctrl con + y - también lo cambia. Nunca más grande de lo que cabe en la ventana.
+Día y noche
+Seguir a Windows
+Un tema con Windows en claro y otro con Windows en oscuro
+De día
+De noche
+Interfaz
+Disposición
+Navegación
+Nombres bajo los iconos
+En la navegación
+Paneles
+Debajo de la vista previa. El botón de grabar siempre se queda.
+Altura de los paneles
+Más bajos dejan más sitio a la vista previa
+Baja
+Alta
+Avisos
+Dónde aparecen
+Arriba a la derecha
+Arriba a la izquierda
+Abajo a la derecha
+Abajo a la izquierda
+Duración
+Los problemas se quedan un poco más
+Solo problemas
+Sin aviso cuando se guarda algo
+Sonidos
+Al empezar o parar una grabación y al guardar una repetición. El sonido del escritorio también los graba.
+Al iniciar
+Iniciar con Windows
+Abre Kestrel cuando inicias sesión
+Iniciar minimizado
+Espera en la barra de tareas. Los atajos y la repetición funcionan.
+Recordar la ventana
+Su tamaño y lugar
+Siempre visible
+Se queda delante de las otras ventanas
+Cuenta atrás antes de grabar
+Tiempo para prepararte. 0 empieza al momento.
+Empieza en {left:.0}
+Clic para cancelar
+Windows no lo aceptó: {}
+Guarda en memoria lo que acaba de pasar, listo para guardarlo con un atajo
+Cuando está llena
+Empezar de nuevo la vacía. Conservar lo último solo quita la parte más antigua.
+Empezar de nuevo
+Conservar lo último
+Empezar de nuevo al guardar
+El siguiente clip nunca repite el anterior
+Alcanzarlo antes cuenta como llena
+{:.0} de {} s, {}
+Casi negro, azul claro
+Gris limpio para el día
+Gris azulado, rejilla fina
+Blanco y azul tranquilo
+Sala de control, rojo señal
+Recto y exacto
+Agua verde azulada, luces cálidas
+Cepillado y frío
+Tarde violeta suave
+Oscuro con un borde rojo
+Ámbar sobre verde azulado
+Cristal negro, luz azul
+Cielo claro, verde fresco
+Mosaicos planos, color intenso
+Papel cálido, tinta de latón
+Arcilla y vidrio marino
+Violeta pálido, luz suave
+Fresco y ligero
+Piedra y liquen
+Verde cítrico brillante

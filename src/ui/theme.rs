@@ -220,6 +220,10 @@ pub fn readable_on(c: Color32) -> Color32 {
 }
 
 impl Theme {
+    pub fn is_dark(&self) -> bool {
+        self.dark
+    }
+
     pub fn palette(&self) -> Palette {
         let [bg0, bg1, panel, text, muted, accent, accent2] = self.base.map(hex);
         let mut p = Palette {
@@ -262,7 +266,12 @@ pub fn find(name: &str, accent: Option<[u8; 3]>) -> Palette {
 /// The theme in use, with everything the user changed about it.
 pub fn dressed(ui: &UiSettings) -> Palette {
     let day = ui.follow_windows && crate::system::windows_is_light();
-    let mut p = find(if day { &ui.day_theme } else { &ui.theme }, ui.accent);
+    with_changes(if day { &ui.day_theme } else { &ui.theme }, ui)
+}
+
+/// Any theme, with everything the user changed.
+pub fn with_changes(name: &str, ui: &UiSettings) -> Palette {
+    let mut p = find(name, ui.accent);
     let look = &mut p.look;
     if let Some(set) = ui.icons {
         look.icons = set;

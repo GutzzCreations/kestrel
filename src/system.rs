@@ -27,12 +27,12 @@ pub fn windows_is_light() -> bool {
 const RUN: PCWSTR = w!("Software\\Microsoft\\Windows\\CurrentVersion\\Run");
 
 /// Makes Windows start Kestrel when the user signs in, or stops it from doing so.
-pub fn start_with_windows(on: bool, minimized: bool) -> windows::core::Result<()> {
-    set_run_entry(HKEY_CURRENT_USER, RUN, w!("Kestrel"), on.then(|| run_command(&std::env::current_exe().unwrap_or_default(), minimized)))
+pub fn start_with_windows(on: bool) -> windows::core::Result<()> {
+    set_run_entry(HKEY_CURRENT_USER, RUN, w!("Kestrel"), on.then(|| run_command(&std::env::current_exe().unwrap_or_default())))
 }
 
-fn run_command(exe: &std::path::Path, minimized: bool) -> String {
-    format!("\"{}\"{}", exe.display(), if minimized { " --minimized" } else { "" })
+fn run_command(exe: &std::path::Path) -> String {
+    format!("\"{}\"", exe.display())
 }
 
 fn set_run_entry(root: HKEY, key: PCWSTR, name: PCWSTR, command: Option<String>) -> windows::core::Result<()> {
@@ -131,8 +131,8 @@ mod tests {
         // A key of its own, so the real list of startup apps stays as it is.
         let key = w!("Software\\Kestrel test");
         let name = w!("Kestrel");
-        let command = run_command(std::path::Path::new("C:\\Some Folder\\kestrel.exe"), true);
-        assert_eq!(command, "\"C:\\Some Folder\\kestrel.exe\" --minimized");
+        let command = run_command(std::path::Path::new("C:\\Some Folder\\kestrel.exe"));
+        assert_eq!(command, "\"C:\\Some Folder\\kestrel.exe\"");
         set_run_entry(HKEY_CURRENT_USER, key, name, Some(command.clone())).unwrap();
         assert_eq!(read_text(HKEY_CURRENT_USER, key, name), Some(command));
         set_run_entry(HKEY_CURRENT_USER, key, name, None).unwrap();

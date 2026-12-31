@@ -2,67 +2,66 @@
 
 use crate::lang::t;
 use super::{
-    aero,
+    aero, appearance,
     art::{self, Hue, Icon},
     app::Studio,
     motion,
     skin::{self, Pane},
-    theme::{self, ACCENTS, Palette, Skin, THEMES, mix},
-    widgets::{self, Kind, bold, gradient, icon, icons, regular, row, section},
+    theme::{self, Palette, Skin, THEMES, mix},
+    widgets::{self, bold, gradient, icon, icons, regular},
 };
-use egui::{Align2, Color32, Rect, ScrollArea, Sense, Stroke, StrokeKind, Ui, UiBuilder, WidgetInfo, Role, pos2, vec2};
+use egui::{Align2, Rect, ScrollArea, Sense, Stroke, StrokeKind, Ui, UiBuilder, WidgetInfo, Role, pos2, vec2};
+
+/// Which part of the page shows.
+#[derive(Clone, Copy, PartialEq, Debug, Default)]
+pub enum Tab {
+    #[default]
+    All,
+    Dark,
+    Light,
+    Customize,
+}
 
 pub fn show(ui: &mut Ui, s: &mut Studio, rect: Rect) {
     let c = s.palette;
-    ui.scope_builder(UiBuilder::new().id_salt("themes").max_rect(rect), |ui| {
-        ScrollArea::vertical().auto_shrink(false).show(ui, |ui| {
+    let top = Rect::from_min_size(rect.min, vec2(rect.width(), 38.0));
+    skin::pane(ui.painter(), &c, top, Pane::Bar);
+    let bar = top.shrink2(vec2(14.0, 3.0));
+    skin::heading(ui.painter(), &c, bar.left_center(), &t(if s.tab == Tab::Customize { "Your look" } else { "Themes" }), 16.0);
+    let layout = egui::Layout::right_to_left(egui::Align::Center);
+    ui.scope_builder(UiBuilder::new().id_salt("theme tabs").max_rect(bar).layout(layout), |ui| {
+        let tabs = [(Tab::All, "All"), (Tab::Dark, "Dark"), (Tab::Light, "Light"), (Tab::Customize, "Customize")];
+        widgets::segmented(ui, &c, &mut s.tab, &tabs);
+    });
+    let rect = Rect::from_min_max(top.left_bottom() + vec2(0.0, 12.0), rect.max);
+    ui.scope_builder(UiBuilder::new().id_salt(("themes", s.tab as u8)).max_rect(rect), |ui| {
+        ScrollArea::vertical().id_salt(s.tab as u8).auto_shrink(false).show(ui, |ui| {
+            if s.tab == Tab::Customize {
+                ui.set_max_width(860.0);
+                appearance::look(ui, s, &c);
+                appearance::layout(ui, s, &c);
+                return;
+            }
             let gap = 14.0;
             let width = ui.available_width() - 14.0;
             let columns = ((width + gap) / (220.0 + gap)).floor().max(1.0);
             let card = vec2((width - gap * (columns - 1.0)) / columns, 176.0);
             ui.spacing_mut().item_spacing = vec2(gap, gap);
-            for line in THEMES.chunks(columns as usize) {
+            let list: Vec<_> = THEMES.iter().filter(|t| s.tab == Tab::All || t.is_dark() == (s.tab == Tab::Dark)).collect();
+            for line in list.chunks(columns as usize) {
                 ui.horizontal(|ui| {
                     for t in line {
-                        let on = s.settings.ui.theme == t.name;
-                        // Cards show the custom accent too, so what you see is what you get.
-                        let p = theme::find(t.name, s.settings.ui.accent);
+                        let u = &mut s.settings.ui;
+                        let on = u.theme == t.name || u.follow_windows && u.day_theme == t.name;
+                        // Cards show what else was changed too, so what you see is what you get.
+                        let p = theme::with_changes(t.name, u);
                         if theme_card(ui, &c, &p, t.name, t.blurb, card, on) {
-                            s.settings.ui.theme = t.name.into();
+                            let day = u.follow_windows && !t.is_dark();
+                            *(if day { &mut u.day_theme } else { &mut u.theme }) = t.name.into();
                         }
                     }
                 });
             }
-            ui.add_space(12.0);
-            section(ui, &c, "Accent color", |ui| {
-                row(ui, &c, "Accent", "Replaces the main color in every theme", |ui| {
-                    ui.spacing_mut().item_spacing.x = 6.0;
-                    let accent = &mut s.settings.ui.accent;
-                    let mut custom = accent.unwrap_or([c.accent.r(), c.accent.g(), c.accent.b()]);
-                    if ui.color_edit_button_srgb(&mut custom).on_hover_text(&*t("Pick any color")).changed() {
-                        *accent = Some(custom);
-                    }
-                    for a in ACCENTS.iter().rev() {
-                        let (r, hit) = ui.allocate_exact_size(vec2(28.0, 28.0), Sense::click());
-                        let name = format!("Accent #{:02X}{:02X}{:02X}", a[0], a[1], a[2]);
-                        hit.widget_info(|| WidgetInfo::labeled(Role::Button, true, &name));
-                        let fill = Color32::from_rgb(a[0], a[1], a[2]);
-                        let h = motion::hover(ui, &hit);
-                        ui.painter().circle_filled(r.center(), 10.0 + h, fill);
-                        if *accent == Some(*a) {
-                            ui.painter().circle_stroke(r.center(), 14.0, Stroke::new(2.0, c.text));
-                        }
-                        if hit.clicked() {
-                            *accent = Some(*a);
-                        }
-                    }
-                });
-                ui.add_enabled_ui(s.settings.ui.accent.is_some(), |ui| {
-                    if widgets::button(ui, &c, None, "Use the theme's own accent", Kind::Normal).clicked() {
-                        s.settings.ui.accent = None;
-                    }
-                });
-            });
         });
     });
 }

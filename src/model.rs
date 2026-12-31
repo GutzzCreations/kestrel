@@ -989,6 +989,18 @@ pub enum Typeface {
     Consolas,
 }
 
+impl Typeface {
+    pub const ALL: [(Self, &'static str); 7] = [
+        (Self::SegoeUi, "Segoe UI"),
+        (Self::Bahnschrift, "Bahnschrift"),
+        (Self::Calibri, "Calibri"),
+        (Self::Tahoma, "Tahoma"),
+        (Self::Trebuchet, "Trebuchet MS"),
+        (Self::Verdana, "Verdana"),
+        (Self::Consolas, "Consolas"),
+    ];
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, Default)]
 pub enum DockSize {
     Small,
@@ -1047,8 +1059,8 @@ pub struct UiSettings {
     pub start_with_windows: bool,
     pub start_minimized: bool,
     pub remember_window: bool,
-    /// Left, top, width and height in pixels, and whether it filled the screen.
-    pub window: Option<([i32; 2], [u32; 2], bool)>,
+    /// Left, top, right and bottom edge in pixels, and whether it filled the screen.
+    pub window: Option<([i32; 4], bool)>,
     pub animations: bool,
     pub preview_fps: u32,
     /// Stop drawing the preview while another app covers the screen.

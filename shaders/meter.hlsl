@@ -28,9 +28,6 @@ float4 ps(V i) : SV_Target {
     zone = lerp(zone, high.rgb, smoothstep(0.82, 0.92, i.uv.x));
     float lit = saturate((level - i.uv.x) * size.x + 0.5);
     float tick = peak > 0.01 ? saturate(1.5 - abs(p.x - peak * size.x)) : 0;
-    // Glossy tube: a bright upper half and a glow along the bottom.
-    zone += i.uv.y < 0.5 ? 0.42 - 0.5 * i.uv.y : 0.3 * (i.uv.y - 0.5);
-    float3 well = track.rgb * (0.86 + 0.14 * smoothstep(0, 0.6, i.uv.y));
-    float3 c = saturate(lerp(well, zone, max(lit, tick)));
+    float3 c = saturate(lerp(track.rgb, zone, max(lit, tick)));
     return float4(c * mask, mask);
 }

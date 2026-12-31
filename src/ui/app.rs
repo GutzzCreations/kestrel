@@ -24,10 +24,10 @@ use crate::{
     history::History,
     hotkeys::{self, Action, Listener},
     model::{
-        CHANNEL_NAMES, CHANNELS, ColorPreset, Decay, Direction, Hotkeys, Item, Layout, Priority, Project, Scene, Service, Settings, Signals,
+        Corner, DockSize, Typeface, CHANNEL_NAMES, CHANNELS, ColorPreset, Decay, Direction, Hotkeys, Item, Layout, Priority, Project, Scene, Service, Settings, Signals,
         SourceKind, Transform, TransitionKind, Updates,
     },
-    store,
+    store, system,
     usage::{Meter, Usage},
 };
 use egui::{
@@ -43,7 +43,7 @@ use std::{
 };
 use windows::{
     Win32::{
-        Foundation::HWND,
+        Foundation::{HWND, RECT},
         Graphics::{
             Dwm::*,
             Gdi::{MONITOR_DEFAULTTONEAREST, MonitorFromWindow},
@@ -57,7 +57,8 @@ use windows::{
         UI::{
             Shell::ShellExecuteW,
             WindowsAndMessaging::{
-                FLASHW_TIMERNOFG, FLASHW_TRAY, FLASHWINFO, FlashWindowEx, SW_SHOWNORMAL, SetWindowDisplayAffinity,
+                FLASHW_TIMERNOFG, FLASHW_TRAY, FLASHWINFO, FlashWindowEx, GetWindowPlacement, SW_HIDE, SW_SHOWMAXIMIZED, SW_SHOWNORMAL, SetWindowDisplayAffinity,
+                SetWindowPlacement, WINDOWPLACEMENT, WPF_RESTORETOMAXIMIZED,
                 WDA_EXCLUDEFROMCAPTURE, WDA_NONE,
             },
         },
@@ -70,7 +71,7 @@ use winit::{
     event::{StartCause, WindowEvent},
     event_loop::{ActiveEventLoop, ControlFlow, EventLoop, EventLoopProxy},
     raw_window_handle::{HasWindowHandle, RawWindowHandle},
-    window::{Icon as WindowIcon, Window, WindowId},
+    window::{Icon as WindowIcon, Window, WindowId, WindowLevel},
 };
 
 #[derive(Clone, Copy, PartialEq, Debug)]
@@ -119,6 +120,8 @@ pub struct Studio {
     pub selected: Option<u64>,
     pub page: Page,
     pub section: Section,
+    /// What the themes page shows.
+    pub tab: themes_page::Tab,
     pub editor: Option<Editor>,
     pub rename: Option<Rename>,
     pub drag: Option<Drag>,
@@ -151,6 +154,8 @@ pub struct Studio {
     pub shared: Arc<Shared>,
     /// Asks the event loop for a new frame, from any thread.
     pub waker: Arc<dyn Fn() + Send + Sync>,
+    /// When a recording begins that is being counted down.
+    pub countdown: Option<Instant>,
     toasts: Vec<Toast>,
     next_toast: u64,
     pub(super) confirm_quit: bool,
@@ -168,13 +173,14 @@ impl Studio {
         waker: Arc<dyn Fn() + Send + Sync>,
     ) -> Self {
         Self {
-            palette: theme::find(&settings.ui.theme, settings.ui.accent),
+            palette: theme::dressed(&settings.ui),
             project,
             settings,
             history: History::default(),
             selected: None,
             page: Page::Studio,
             section: Section::Video,
+            tab: Default::default(),
             editor: None,
             rename: None,
             drag: None,
@@ -197,6 +203,7 @@ impl Studio {
             picked_folder: Default::default(),
             shared,
             waker,
+            countdown: None,
             toasts: Vec::new(),
             next_toast: 0,
             confirm_quit: false,
@@ -260,6 +267,40 @@ impl Studio {
             send(c);
         }
         new_settings || new_project
+    }
+
+    /// Starts recording, after a countdown if one is set. A second call stops the countdown.
+    pub fn start_recording(&mut self) {
+        let seconds = self.settings.ui.countdown;
+        if self.countdown.take().is_some() {
+            return;
+        }
+        if seconds == 0 {
+            self.commands.push(Command::StartRecording);
+        } else {
+            self.countdown = Some(Instant::now() + Duration::from_secs(seconds as u64));
+        }
+    }
+
+    /// Begins the recording once the countdown is over.
+    pub fn tick(&mut self) {
+        if self.countdown.is_some_and(|at| at <= Instant::now()) {
+            self.countdown = None;
+            self.commands.push(Command::StartRecording);
+        }
+    }
+
+    /// A notice nobody has to act on. Left out when only problems should show.
+    fn mention(&mut self, tone: Tone, text: impl Into<String>, file: Option<PathBuf>) {
+        if !self.settings.ui.quiet {
+            self.toast(tone, text, file);
+        }
+    }
+
+    fn sound(&self, tone: system::Tone) {
+        if self.settings.ui.sounds {
+            system::play(tone);
+        }
     }
 
     /// Puts the prepared scene on the air.
@@ -362,7 +403,7 @@ impl Studio {
     }
 
     fn toast(&mut self, tone: Tone, text: impl Into<String>, file: Option<PathBuf>) {
-        let seconds = if tone == Tone::Bad { 10 } else { 6 };
+        let seconds = self.settings.ui.notice_seconds as u64 + if tone == Tone::Bad { 4 } else { 0 };
         self.next_toast += 1;
         self.toasts.push(Toast {
             id: self.next_toast,
@@ -380,24 +421,29 @@ impl Studio {
     pub(super) fn event(&mut self, e: Event) -> bool {
         let name = |p: &Path| p.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
         match e {
-            Event::RecordingStarted(_) => return false,
+            Event::RecordingStarted(_) => {
+                self.sound(system::Tone::Start);
+                return false;
+            }
             Event::RecordingSaved { path, note: None } => {
-                self.toast(Tone::Good, format!("Saved {}", name(&path)), Some(path));
+                self.sound(system::Tone::Stop);
+                self.mention(Tone::Good, format!("Saved {}", name(&path)), Some(path));
                 return false;
             }
             Event::RecordingSaved { path, note: Some(why) } => {
                 self.toast(Tone::Bad, format!("{why}. Recording stopped and saved as {}", name(&path)), Some(path));
             }
             Event::ReplaySaved(path) => {
-                self.toast(Tone::Good, format!("Replay saved: {}", name(&path)), Some(path));
+                self.sound(system::Tone::Saved);
+                self.mention(Tone::Good, format!("Replay saved: {}", name(&path)), Some(path));
                 return false;
             }
             Event::PartSaved(path) => {
-                self.toast(Tone::Info, format!("Going on in a new file. Saved {}", name(&path)), Some(path));
+                self.mention(Tone::Info, format!("Going on in a new file. Saved {}", name(&path)), Some(path));
                 return false;
             }
             Event::Marked(at) => {
-                self.toast(Tone::Good, format!("Marker added at {}", widgets::clock(at)), None);
+                self.mention(Tone::Good, format!("Marker added at {}", widgets::clock(at)), None);
                 return false;
             }
             Event::Update(Some(u)) => {
@@ -414,7 +460,7 @@ impl Studio {
                 return false;
             }
             Event::ScreenshotSaved(path) => {
-                self.toast(Tone::Good, format!("Screenshot saved: {}", name(&path)), Some(path));
+                self.mention(Tone::Good, format!("Screenshot saved: {}", name(&path)), Some(path));
                 return false;
             }
             Event::StreamStarted => {
@@ -450,7 +496,7 @@ impl Studio {
         }
         match a {
             Action::Record if self.stats.recording => self.commands.push(Command::StopRecording),
-            Action::Record => self.commands.push(Command::StartRecording),
+            Action::Record => self.start_recording(),
             Action::Stream if self.stats.stream.is_some() => self.commands.push(Command::StopStream),
             Action::Stream => self.commands.push(Command::StartStream),
             Action::Pause => self.commands.push(Command::TogglePause),
@@ -618,11 +664,24 @@ pub(super) fn layout(ui: &mut Ui, s: &mut Studio) {
     aero::backdrop(ui.painter(), full, &c);
     shortcuts(ui, s);
 
-    let wide = if c.look.skin == Skin::Dash { 128.0 } else { 72.0 };
-    let rail = Rect::from_min_size(full.min + vec2(12.0, 12.0), vec2(wide, full.height() - 24.0));
+    s.tick();
+    if let Some(at) = s.countdown {
+        let left = at.saturating_duration_since(Instant::now()).as_millis() as u64;
+        ui.ctx().request_repaint_after(Duration::from_millis(left % 1000 + 5));
+    }
+
+    let labels = s.settings.ui.nav_labels;
+    let wide = if c.look.skin == Skin::Dash && labels { 128.0 } else { 72.0 };
+    let right = s.settings.ui.nav_right;
+    let x = if right { full.right() - 12.0 - wide } else { full.left() + 12.0 };
+    let rail = Rect::from_min_size(pos2(x, full.top() + 12.0), vec2(wide, full.height() - 24.0));
     let before = s.page;
     navigation(ui, s, rail);
-    let body = Rect::from_min_max(pos2(rail.right() + 12.0, rail.top()), full.max - vec2(12.0, 12.0));
+    let body = if right {
+        Rect::from_min_max(rail.left_top() - vec2(rail.left() - full.left() - 12.0, 0.0), pos2(rail.left() - 12.0, rail.bottom()))
+    } else {
+        Rect::from_min_max(pos2(rail.right() + 12.0, rail.top()), full.max - vec2(12.0, 12.0))
+    };
     // Pages arrive from the side they lie on.
     let slide = Id::unique("page slide");
     if s.page != before {
@@ -651,6 +710,16 @@ pub(super) fn layout(ui: &mut Ui, s: &mut Studio) {
 }
 
 fn shortcuts(ui: &Ui, s: &mut Studio) {
+    use egui::gui_zoom::kb_shortcuts as zoom;
+    let u = &mut s.settings.ui;
+    let pressed = |k| ui.input_mut(|i| i.consume_shortcut(&k));
+    if pressed(zoom::ZOOM_IN) || pressed(zoom::ZOOM_IN_SECONDARY) {
+        u.scale = (u.scale + 10).min(150);
+    } else if pressed(zoom::ZOOM_OUT) {
+        u.scale = u.scale.saturating_sub(10).max(80);
+    } else if pressed(zoom::ZOOM_RESET) {
+        u.scale = 100;
+    }
     if ui.ctx().egui_wants_keyboard_input() || s.editor.is_some() || s.capturing.is_some() {
         return;
     }
@@ -674,12 +743,16 @@ fn navigation(ui: &mut Ui, s: &mut Studio, rect: Rect) {
         (Page::Settings, Icon::Settings, "Settings", Hue::Steel),
     ];
     skin::pane(ui.painter(), &c, rect, Pane::Rail);
-    let dash = c.look.skin == Skin::Dash;
+    let labels = s.settings.ui.nav_labels;
+    let dash = c.look.skin == Skin::Dash && labels;
     let place = |n: f32| {
         if dash {
             return Rect::from_min_size(rect.min + vec2(0.0, 2.0 + n * 134.0), vec2(rect.width(), 122.0));
         }
-        Rect::from_center_size(pos2(rect.center().x, rect.top() + 43.0 + n * 74.0), vec2(62.0, 70.0))
+        if !labels {
+            return Rect::from_center_size(pos2(rect.center().x, rect.top() + 33.0 + n * 56.0), vec2(52.0, 50.0));
+        }
+        Rect::from_center_size(pos2(rect.center().x, rect.top() + 41.0 + n * 72.0), vec2(62.0, 66.0))
     };
     // One highlight that glides to the chosen page.
     let chosen = motion::follow(ui.ctx(), Id::unique("nav highlight"), s.page as u8 as f32, 0.26);
@@ -696,12 +769,16 @@ fn navigation(ui: &mut Ui, s: &mut Studio, rect: Rect) {
             skin::big_tile(ui.painter(), &c, r, glyph, hue, &t(name), h, on, press);
         } else {
             skin::row(ui.painter(), &c, r, h * (1.0 - on), 0.0);
-            let tile = Rect::from_center_size(r.center() - vec2(0.0, 9.0), Vec2::splat(38.0 + 2.0 * h - 2.0 * press));
+            let up = if labels { 9.0 } else { 0.0 };
+            let tile = Rect::from_center_size(r.center() - vec2(0.0, up), Vec2::splat(34.0 + 1.5 * h - 1.5 * press));
             let c = skin::on_row(&c, on);
             art::tile(ui.painter(), &c, tile, glyph, hue, 1.0, on);
             let ink = mix(c.muted, c.text, on.max(h));
-            ui.painter().text(r.center() + vec2(0.0, 22.0), Align2::CENTER_CENTER, t(name), bold(11.5), ink);
+            if labels {
+                ui.painter().text(r.center() + vec2(0.0, 21.0), Align2::CENTER_CENTER, t(name), bold(11.5), ink);
+            }
         }
+        let hit = if labels { hit } else { hit.on_hover_text(&*t(name)) };
         if hit.clicked() {
             s.page = page;
             s.capturing = None;
@@ -732,7 +809,11 @@ fn navigation(ui: &mut Ui, s: &mut Studio, rect: Rect) {
 
 fn studio(ui: &mut Ui, s: &mut Studio, rect: Rect) {
     let c = s.palette;
-    let dock_height = (rect.height() * 0.305).clamp(222.0, 290.0);
+    let dock_height = match s.settings.ui.dock {
+        DockSize::Small => (rect.height() * 0.24).clamp(186.0, 222.0),
+        DockSize::Normal => (rect.height() * 0.305).clamp(222.0, 290.0),
+        DockSize::Tall => (rect.height() * 0.4).clamp(250.0, 420.0),
+    };
     let strip = Rect::from_min_size(rect.min, vec2(rect.width(), 38.0));
     skin::pane(ui.painter(), &c, strip, Pane::Bar);
     let bar = strip.shrink2(vec2(14.0, 3.0));
@@ -783,20 +864,32 @@ fn studio(ui: &mut Ui, s: &mut Studio, rect: Rect) {
         preview::resting(ui, s, stage);
     }
 
-
     let gap = 12.0;
     let dock = Rect::from_min_max(pos2(rect.left(), rect.bottom() - dock_height), rect.max);
-    let unit = (dock.width() - gap * 3.0) / 100.0;
-    let mut x = dock.left();
-    let mut cell = |share: f32| {
-        let r = Rect::from_min_size(pos2(x, dock.top()), vec2(unit * share, dock.height()));
-        x = r.right() + gap;
+    let u = &s.settings.ui;
+    let shares = [if u.show_scenes { 19.0 } else { 0.0 }, if u.show_sources { 28.0 } else { 0.0 }, if u.show_mixer { 27.0 } else { 0.0 }];
+    let others = shares.iter().filter(|s| **s > 0.0).count() as f32;
+    // The record button keeps a sensible width, and the rest share what is left.
+    let free = dock.width() - gap * others;
+    let main = (free * 26.0 / (26.0 + shares.iter().sum::<f32>())).min(420.0);
+    let unit = (free - main) / shares.iter().sum::<f32>().max(1.0);
+    let mut x = if others > 0.0 { dock.left() } else { dock.center().x - main / 2.0 };
+    let mut cell = |width: f32| {
+        let r = Rect::from_min_size(pos2(x, dock.top()), vec2(width, dock.height()));
+        x = r.right() + if width > 0.0 { gap } else { 0.0 };
         r
     };
-    let (a, b, m, d) = (cell(19.0), cell(28.0), cell(27.0), cell(26.0));
-    panels::scenes(ui, s, a);
-    panels::sources(ui, s, b);
-    panels::mixer(ui, s, m);
+    let [a, b, m] = shares.map(|s| cell(s * unit));
+    let d = cell(main);
+    if shares[0] > 0.0 {
+        panels::scenes(ui, s, a);
+    }
+    if shares[1] > 0.0 {
+        panels::sources(ui, s, b);
+    }
+    if shares[2] > 0.0 {
+        panels::mixer(ui, s, m);
+    }
     panels::controls(ui, s, d);
 }
 
@@ -970,8 +1063,10 @@ fn toasts(ui: &mut Ui, s: &mut Studio, full: Rect) {
     let now = Instant::now();
     s.toasts.retain(|t| t.until > now);
     let mut dismissed = None;
+    let corner = s.settings.ui.notices;
+    let (left, low) = (matches!(corner, Corner::TopLeft | Corner::BottomLeft), matches!(corner, Corner::BottomLeft | Corner::BottomRight));
     // Clear of the buttons in the top bar.
-    let mut y = full.top() + 62.0;
+    let mut y = if low { full.bottom() - 18.0 } else { full.top() + 62.0 };
     for t in s.toasts.iter().rev() {
         let slide = motion::follow_from(ui.ctx(), Id::unique(("toast", t.id)), 0.0, 1.0, 0.3);
         let (glyph, tint) = match t.tone {
@@ -982,7 +1077,11 @@ fn toasts(ui: &mut Ui, s: &mut Studio, full: Rect) {
         let actions = if t.file.is_some() { 74.0 } else { 0.0 };
         let galley = ui.painter().layout(t.text.clone(), regular(13.5), c.text, 270.0 - actions * 0.4);
         let size = vec2(380.0, (galley.size().y + 24.0).max(50.0));
-        let at = pos2(full.right() - (size.x + 18.0) * slide, y);
+        if low {
+            y -= size.y;
+        }
+        let x = (size.x + 18.0) * slide;
+        let at = pos2(if left { full.left() - size.x + x } else { full.right() - x }, y);
         let area = egui::Area::new(Id::unique(("toast area", t.id))).order(Order::Tooltip).fixed_pos(at).constrain(false);
         area.show(ui.ctx(), |ui| {
             let (rect, _) = ui.allocate_exact_size(size, Sense::hover());
@@ -1008,7 +1107,7 @@ fn toasts(ui: &mut Ui, s: &mut Studio, full: Rect) {
                 });
             }
         });
-        y += size.y + 10.0;
+        y += if low { -10.0 } else { size.y + 10.0 };
     }
     if let Some(id) = dismissed {
         s.toasts.retain(|t| t.id != id);
@@ -1032,22 +1131,37 @@ pub(super) fn style(palette: &Palette, animations: bool) -> egui::Style {
     style
 }
 
-pub(super) fn fonts() -> FontDefinitions {
+pub(super) fn fonts(face: Typeface) -> FontDefinitions {
     let dir = PathBuf::from(std::env::var_os("WINDIR").unwrap_or("C:\\Windows".into())).join("Fonts");
     let mut f = FontDefinitions::empty();
+    let (regular, bold) = match face {
+        Typeface::SegoeUi => ("segoeui.ttf", "seguisb.ttf"),
+        Typeface::Bahnschrift => ("bahnschrift.ttf", "bahnschrift.ttf"),
+        Typeface::Calibri => ("calibri.ttf", "calibrib.ttf"),
+        Typeface::Tahoma => ("tahoma.ttf", "tahomabd.ttf"),
+        Typeface::Trebuchet => ("trebuc.ttf", "trebucbd.ttf"),
+        Typeface::Verdana => ("verdana.ttf", "verdanab.ttf"),
+        Typeface::Consolas => ("consola.ttf", "consolab.ttf"),
+    };
+    // Letters a font lacks come from the ones after it.
     for (name, files) in [
-        ("regular", &["segoeui.ttf", "arial.ttf"][..]),
-        ("bold", &["seguisb.ttf", "segoeuib.ttf", "arialbd.ttf"]),
+        ("regular", &[regular, "segoeui.ttf", "arial.ttf"][..]),
+        ("bold", &[bold, "seguisb.ttf", "segoeuib.ttf", "arialbd.ttf"]),
+        ("spare", if face == Typeface::SegoeUi { &[] } else { &["segoeui.ttf"] }),
         ("symbols", &["seguisym.ttf"]),
     ] {
-        if let Some(data) = files.iter().find_map(|n| std::fs::read(dir.join(n)).ok()) {
-            f.font_data.insert(name.into(), Arc::new(FontData::from_owned(data)));
+        if let Some((file, data)) = files.iter().find_map(|n| Some((*n, std::fs::read(dir.join(n)).ok()?))) {
+            let mut data = FontData::from_owned(data);
+            if file == "bahnschrift.ttf" && name == "bold" {
+                data.tweak.coords = egui::epaint::text::VariationCoords::new([(b"wght", 600.0)]);
+            }
+            f.font_data.insert(name.into(), Arc::new(data));
         }
     }
     for (family, order) in [
-        (FontFamily::Proportional, ["regular", "symbols"]),
-        (FontFamily::Monospace, ["regular", "symbols"]),
-        (FontFamily::Name("bold".into()), ["bold", "regular"]),
+        (FontFamily::Proportional, ["regular", "spare", "symbols"]),
+        (FontFamily::Monospace, ["regular", "spare", "symbols"]),
+        (FontFamily::Name("bold".into()), ["bold", "regular", "spare"]),
     ] {
         let list = order.iter().filter(|n| f.font_data.contains_key(**n)).map(|n| n.to_string()).collect();
         f.families.insert(family, list);
@@ -1099,6 +1213,11 @@ struct App {
     /// Hotkeys as last handed to the listener.
     listening: (Hotkeys, crate::model::HotkeyFocus),
     /// Window and process options already applied.
+    typeface: Typeface,
+    on_top: bool,
+    autostart: bool,
+    /// Whether the window still has to fill the screen once it shows.
+    fill_screen: bool,
     hidden: bool,
     priority: Priority,
     last_draw: Instant,
@@ -1155,7 +1274,10 @@ pub fn run() -> Result<(), Box<dyn std::error::Error>> {
         studio.commands.push(Command::StartStream);
     }
     let ctx = egui::Context::default();
-    ctx.set_fonts(fonts());
+    let typeface = settings.ui.typeface;
+    ctx.set_fonts(fonts(typeface));
+    // The size is a setting here, so egui must not change it on its own.
+    ctx.options_mut(|o| o.zoom_with_keyboard = false);
     let now = Instant::now();
     let mut app = App {
         proxy,
@@ -1181,6 +1303,10 @@ pub fn run() -> Result<(), Box<dyn std::error::Error>> {
         levels: Default::default(),
         peak_age: [0.0; CHANNELS],
         listening,
+        typeface,
+        on_top: false,
+        autostart: false,
+        fill_screen: false,
         hidden: false,
         priority: studio_priority,
         last_draw: now,
@@ -1191,6 +1317,7 @@ pub fn run() -> Result<(), Box<dyn std::error::Error>> {
         shown: None,
     };
     event_loop.run_app(&mut app)?;
+    app.remember_window();
     app.save();
     // Dropping the engine finishes any recording that is still open.
     drop(app);
@@ -1216,7 +1343,7 @@ fn set_priority(p: Priority) {
     }
 }
 
-/// The app icon: a record dot inside a ring, in the default accent.
+/// The app icon.
 fn app_icon() -> Option<WindowIcon> {
     const N: usize = 64;
     let px = crate::icon::render(N);
@@ -1237,6 +1364,20 @@ impl App {
             return Err("unexpected window type".into());
         };
         let hwnd = h.hwnd.get();
+        let ui = &self.studio.settings.ui;
+        if let Some(([left, top, right, bottom], filled)) = ui.window.filter(|_| ui.remember_window) {
+            // Windows itself moves it back into view if that screen is gone.
+            let place = WINDOWPLACEMENT {
+                length: size_of::<WINDOWPLACEMENT>() as u32,
+                showCmd: SW_HIDE.0 as u32,
+                rcNormalPosition: RECT { left, top, right, bottom },
+                ..Default::default()
+            };
+            unsafe {
+                let _ = SetWindowPlacement(HWND(hwnd as _), &place);
+            }
+            self.fill_screen = filled;
+        }
         let size = window.inner_size();
         let renderer = Renderer::new(&self.gpu, hwnd, (size.width, size.height))?;
         let scale = Some(window.scale_factor() as f32);
@@ -1351,14 +1492,44 @@ impl App {
         }
     }
 
+    /// Notes where the window is, for the next start.
+    fn remember_window(&mut self) {
+        let Some(s) = self.shell.as_ref().filter(|_| self.studio.settings.ui.remember_window) else { return };
+        let mut place = WINDOWPLACEMENT { length: size_of::<WINDOWPLACEMENT>() as u32, ..Default::default() };
+        if unsafe { GetWindowPlacement(HWND(s.hwnd as _), &mut place) }.is_ok() {
+            let r = place.rcNormalPosition;
+            let filled = place.showCmd == SW_SHOWMAXIMIZED.0 as u32 || place.flags.contains(WPF_RESTORETOMAXIMIZED) && s.window.is_minimized() == Some(true);
+            self.studio.settings.ui.window = Some(([r.left, r.top, r.right, r.bottom], filled));
+        }
+    }
+
     /// Applies the colors to egui and the title bar.
     fn style(&mut self) {
         let ui = &self.studio.settings.ui;
         crate::lang::choose(ui.language);
-        let target = theme::find(&ui.theme, ui.accent);
+        let target = theme::dressed(ui);
         if target != self.target {
             self.target = target;
             self.studio.palette = target;
+        }
+        if ui.typeface != self.typeface {
+            self.typeface = ui.typeface;
+            self.ctx.set_fonts(fonts(ui.typeface));
+        }
+        if let Some(s) = &self.shell {
+            // Never so large that the smallest layout no longer fits.
+            let size = s.window.inner_size().to_logical::<f32>(s.window.scale_factor());
+            let most = (size.width / 980.0).min(size.height / 640.0).max(1.0);
+            self.ctx.set_zoom_factor((ui.scale as f32 / 100.0).min(most));
+            if ui.on_top != self.on_top {
+                self.on_top = ui.on_top;
+                s.window.set_window_level(if ui.on_top { WindowLevel::AlwaysOnTop } else { WindowLevel::Normal });
+            }
+        }
+        let mut trouble = None;
+        if ui.start_with_windows != self.autostart {
+            self.autostart = ui.start_with_windows;
+            trouble = system::start_with_windows(self.autostart).err();
         }
         let animations = ui.animations;
         if ui.priority != self.priority {
@@ -1371,6 +1542,9 @@ impl App {
             unsafe {
                 let _ = SetWindowDisplayAffinity(HWND(s.hwnd as _), how);
             }
+        }
+        if let Some(e) = trouble {
+            self.studio.toast(Tone::Bad, format!("Windows did not accept that: {}", e.message()), None);
         }
         let now = (self.studio.palette, animations);
         if self.styled == Some(now) {
@@ -1483,6 +1657,9 @@ impl App {
             result = result.and_then(|_| s.renderer.draw(&self.studio.shared, &self.levels, clear));
             if result.is_ok() && s.window.is_visible() == Some(false) {
                 s.window.set_visible(true);
+                if std::mem::take(&mut self.fill_screen) {
+                    s.window.set_maximized(true);
+                }
             }
         }
         if result.is_err() && unsafe { self.gpu.device.GetDeviceRemovedReason() }.is_err() {
@@ -1529,7 +1706,9 @@ impl ApplicationHandler<Wake> for App {
                     self.update_preview();
                     self.draw();
                     look_for_updates(&mut self.studio, false);
-                    if std::env::args().any(|a| a == "--minimized") {
+                    let asked = |flag: &str| std::env::args().any(|a| a == flag);
+                    let quiet = self.studio.settings.ui.start_minimized && !asked("--restarted");
+                    if asked("--minimized") || quiet {
                         self.shell.as_ref().unwrap().window.set_minimized(true);
                     }
                 }
@@ -1560,6 +1739,12 @@ impl ApplicationHandler<Wake> for App {
             let now = Instant::now();
             if self.next_ui.is_some_and(|t| t <= now) || self.next_live.is_some_and(|t| t <= now) {
                 self.redraw();
+            }
+            if self.studio.countdown.is_some_and(|t| t <= now) {
+                // Must work while minimized, when no layout runs.
+                self.studio.tick();
+                self.sync_to_engine();
+                self.request_ui();
             }
             if self.save_at.is_some_and(|t| t <= now) {
                 self.save();
@@ -1618,6 +1803,7 @@ impl ApplicationHandler<Wake> for App {
             self.next_live.filter(|_| visible),
             self.save_at,
             self.rest_at,
+            self.studio.countdown,
             look,
         ];
         event_loop.set_control_flow(match timers.into_iter().flatten().min() {

@@ -471,8 +471,10 @@ pub fn controls(ui: &mut Ui, s: &mut Studio, rect: Rect) {
         ui.spacing_mut().item_spacing = vec2(8.0, 8.0);
         let recording = s.stats.recording;
         let (big, r) = ui.allocate_exact_size(vec2(inner.width(), 52.0), Sense::click());
+        let waiting = s.countdown.map(|at| at.saturating_duration_since(std::time::Instant::now()).as_secs_f32().ceil());
         r.widget_info(|| {
-            WidgetInfo::labeled(Role::Button, true, if recording { "Stop recording" } else { "Start recording" })
+            let name = if recording { "Stop recording" } else if waiting.is_some() { "Cancel the countdown" } else { "Start recording" };
+            WidgetInfo::labeled(Role::Button, true, name)
         });
         let (h, press) = (motion::hover(ui, &r), motion::press(ui, &r));
         let on = motion::flag(ui.ctx(), r.id.with("on"), recording, 0.3);
@@ -502,6 +504,9 @@ pub fn controls(ui: &mut Ui, s: &mut Studio, rect: Rect) {
             ui.painter().text(at - vec2(0.0, 9.0), Align2::LEFT_CENTER, time, bold(18.0), ink);
             let what = if s.stats.paused { "Paused, click to stop" } else { "Recording, click to stop" };
             ui.painter().text(at + vec2(0.0, 12.0), Align2::LEFT_CENTER, t(what), regular(12.0), ink);
+        } else if let Some(left) = waiting {
+            ui.painter().text(at - vec2(0.0, 9.0), Align2::LEFT_CENTER, t(&format!("Starting in {left:.0}")), bold(18.0), ink);
+            ui.painter().text(at + vec2(0.0, 12.0), Align2::LEFT_CENTER, t("Click to cancel"), regular(12.0), ink);
         } else {
             ui.painter().text(at, Align2::LEFT_CENTER, t("Start recording"), bold(16.0), ink);
         }
@@ -513,7 +518,7 @@ pub fn controls(ui: &mut Ui, s: &mut Studio, rect: Rect) {
             if recording {
                 s.stop_clicked();
             } else {
-                s.commands.push(Command::StartRecording);
+                s.start_recording();
             }
         }
 
@@ -565,7 +570,7 @@ pub fn controls(ui: &mut Ui, s: &mut Studio, rect: Rect) {
             ("Format".into(), format!("{codec}, {rate}"))
         });
         let replay = match s.settings.replay.enabled {
-            true => format!("{:.0} s, {}", st.replay_seconds, bytes(st.replay_bytes as u64)),
+            true => format!("{:.0} of {} s, {}", st.replay_seconds.floor(), s.settings.replay.seconds, bytes(st.replay_bytes as u64)),
             false => "Off".into(),
         };
         lines.push(("Replay buffer".into(), replay));

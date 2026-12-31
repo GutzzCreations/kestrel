@@ -511,7 +511,7 @@ pub mod tests {
         threads.into_iter().for_each(|t| t.join().unwrap());
     }
 
-    fn save(path: &str, w: usize, h: usize, px: &[Color32]) {
+    pub fn save(path: &str, w: usize, h: usize, px: &[Color32]) {
         let mut out = b"BM".to_vec();
         for v in [54 + px.len() as u32 * 4, 0, 54, 40, w as u32, (h as u32).wrapping_neg(), 1 | 32 << 16, 0, 0, 0, 0, 0, 0] {
             out.extend(v.to_le_bytes());

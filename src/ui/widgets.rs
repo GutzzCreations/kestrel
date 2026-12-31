@@ -246,7 +246,7 @@ pub fn segmented<T: PartialEq + Copy>(ui: &mut Ui, c: &Palette, value: &mut T, o
             *value = options[i].0;
             changed = true;
         }
-        let color = if selected { skin::chosen_ink(c) } else { mix(c.muted, c.text, hover(ui, &r)) };
+        let color = if !ui.is_enabled() { c.text } else if selected { skin::chosen_ink(c) } else { mix(c.muted, c.text, hover(ui, &r)) };
         let pos = cell.center() - label.size() / 2.0;
         ui.painter().galley_with_override_text_color(pos, label, fade(color, dim));
         focus_ring(ui, c, &r, *cell, 13.0);

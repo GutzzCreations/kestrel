@@ -322,10 +322,8 @@ By size
 New file every
 New file after
 Use the replay buffer
-Keeps the last moments in memory, ready to save with a hotkey
 Length
 Memory limit
-The clip gets shorter if it would go over
 Name starts with
 Added in front of the usual file name
 Name ends with
@@ -540,12 +538,8 @@ Better picture at the same bitrate
 Stream keyframe every
 Services ask for 2 seconds
 More stream encoder options
-Blue sky, green hills
-Bold curves and rings
 Blue light and glass
 Big tiles, green light
-Black glass, green light
-Fresh and fizzy
 Citrus and pink
 Deep blue, violet edge
 Neon over the grid
@@ -687,3 +681,113 @@ Black tie
 Bright and icy
 Last light
 Under the surface
+Your look
+All
+Dark
+Light
+Customize
+Icons
+Icon style
+Each theme has its own. A choice here applies to all of them.
+Line
+Two-tone
+Duotone
+Solid
+Gradient
+Flat color
+Soft tile
+Framed
+Recessed
+Colored tile
+Accent tile
+Disc
+Glass
+Metal
+Silver
+Neon
+Pixel
+Shape and surface
+Corners
+Square
+Soft
+Round
+Backdrop
+The picture behind the panels
+Subtle
+Solid panels
+Nothing shines through from behind
+Text and size
+Typeface
+Interface size
+Ctrl with + and - changes it too. Never larger than fits the window.
+Day and night
+Follow Windows
+One theme while Windows is light, another while it is dark
+By day
+By night
+Interface
+Layout
+Navigation
+Names under the icons
+In the navigation
+Panels
+Below the preview. The record button always stays.
+Panel height
+Lower leaves more room for the preview
+Low
+Tall
+Notices
+Where they appear
+Top right
+Top left
+Bottom right
+Bottom left
+Stay for
+Problems stay a little longer
+Only problems
+No notice when something was saved
+Sounds
+When a recording starts or stops and when a replay is saved. Desktop sound records them too.
+Starting up
+Start with Windows
+Opens Kestrel when you sign in
+Start minimized
+Waits in the taskbar. Hotkeys and the replay buffer work.
+Remember the window
+Its size and place
+Always on top
+Stays in front of other windows
+Count down before recording
+Time to get ready. 0 starts right away.
+Starting in {left:.0}
+Click to cancel
+Windows did not accept that: {}
+Keeps what just happened in memory, ready to save with a hotkey
+When it is full
+Start over empties it. Keep the latest drops only the oldest part.
+Start over
+Keep the latest
+Start over after saving
+The next clip never repeats the one before
+Reaching it early counts as full
+{:.0} of {} s, {}
+Near black, clear blue
+Clean gray for daylight
+Blue gray, fine grid
+White and quiet blue
+Control room, signal red
+Square and exact
+Teal water, warm lamps
+Brushed and cool
+Soft violet evening
+Dark with a red edge
+Amber on deep teal
+Black glass, blue light
+Clear sky, fresh green
+Flat tiles, bold color
+Warm paper, brass ink
+Clay and sea glass
+Pale violet, soft light
+Cool and airy
+Stone and lichen
+Bright citrus green

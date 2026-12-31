@@ -3,7 +3,7 @@
 use crate::lang::t;
 use crate::engine::Event;
 use super::{
-    app::Studio,
+    app::Studio, appearance,
     art::{self, Hue, Icon},
     glyphs::Glyph,
     motion, settings_audio, settings_keys, settings_stream, skin,
@@ -27,24 +27,26 @@ pub enum Section {
     Replay,
     Stream,
     Hotkeys,
+    Interface,
     General,
     Access,
 }
 
-pub const SECTIONS: [(Section, &str, Icon, Hue); 8] = [
+pub const SECTIONS: [(Section, &str, Icon, Hue); 9] = [
     (Section::Video, "Video", Icon::Screen, Hue::Blue),
     (Section::Audio, "Audio", Icon::Sound, Hue::Green),
     (Section::Output, "Files", Icon::Files, Hue::Orange),
     (Section::Replay, "Replay buffer", Icon::Replay, Hue::Purple),
     (Section::Stream, "Streaming", Icon::Live, Hue::Red),
     (Section::Hotkeys, "Hotkeys", Icon::Keys, Hue::Teal),
+    (Section::Interface, "Interface", Icon::Window, Hue::Blue),
     (Section::General, "General", Icon::Settings, Hue::Steel),
     (Section::Access, "Accessibility", Icon::Access, Hue::Pink),
 ];
 
 pub fn show(ui: &mut Ui, s: &mut Studio, rect: Rect) {
     let c = s.palette;
-    let nav = Rect::from_min_size(rect.min, vec2(210.0, 453.0));
+    let nav = Rect::from_min_size(rect.min, vec2(210.0, 104.0 + SECTIONS.len() as f32 * 41.0));
     widgets::panel(ui.painter(), &c, nav);
     ui.scope_builder(UiBuilder::new().id_salt("settings nav").max_rect(nav.shrink2(vec2(10.0, 8.0))), |ui| {
         ui.horizontal(|ui| {
@@ -57,13 +59,13 @@ pub fn show(ui: &mut Ui, s: &mut Studio, rect: Rect) {
         ui.add_space(4.0);
         ui.spacing_mut().item_spacing.y = 3.0;
         for (id, name, glyph, hue) in SECTIONS {
-            let (r, hit) = ui.allocate_exact_size(vec2(190.0, 40.0), Sense::click());
+            let (r, hit) = ui.allocate_exact_size(vec2(190.0, 38.0), Sense::click());
             let here = s.section == id && s.search.is_empty();
             hit.widget_info(|| WidgetInfo::selected(Role::Button, true, here, name));
             let on = motion::flag(ui.ctx(), hit.id.with("on"), here, 0.2);
             let h = motion::hover(ui, &hit);
             skin::row(ui.painter(), &c, r, h, on);
-            let tile = Rect::from_center_size(r.left_center() + vec2(24.0, 0.0), Vec2::splat(30.0));
+            let tile = Rect::from_center_size(r.left_center() + vec2(24.0, 0.0), Vec2::splat(27.0));
             let c = skin::on_row(&c, on);
             art::tile(ui.painter(), &c, tile, glyph, hue, 1.0, on);
             let ink = mix(c.muted, c.text, on.max(h));
@@ -138,6 +140,10 @@ fn page(ui: &mut Ui, s: &mut Studio, c: &Palette, section: Section, free: bool) 
         Section::Replay => replay(ui, s, c),
         Section::Stream => settings_stream::show(ui, s, c),
         Section::Hotkeys => settings_keys::show(ui, s, c),
+        Section::Interface => {
+            appearance::look(ui, s, c);
+            appearance::layout(ui, s, c);
+        }
         Section::General => general(ui, s, c),
         Section::Access => access(ui, s, c),
     }
@@ -569,7 +575,7 @@ fn replay(ui: &mut Ui, s: &mut Studio, c: &Palette) {
     let kbps = v.expected_kbps().map(|k| k + sound);
     let r = &mut s.settings.replay;
     section(ui, c, "Replay buffer", |ui| {
-        row(ui, c, "Use the replay buffer", "Keeps the last moments in memory, ready to save with a hotkey", |ui| {
+        row(ui, c, "Use the replay buffer", "Keeps what just happened in memory, ready to save with a hotkey", |ui| {
             toggle(ui, c, &mut r.enabled, "Use the replay buffer");
         });
         ui.add_enabled_ui(r.enabled, |ui| {
@@ -578,7 +584,13 @@ fn replay(ui: &mut Ui, s: &mut Studio, c: &Palette) {
                 ui.add(DragValue::new(&mut r.seconds).range(5..=1200).suffix(" s"));
                 segmented(ui, c, &mut r.seconds, &options);
             });
-            row_also(ui, c, "Memory limit", "The clip gets shorter if it would go over", "maximum ram", |ui| {
+            row_also(ui, c, "When it is full", "Start over empties it. Keep the latest drops only the oldest part.", "reset empty rolling loop", |ui| {
+                segmented(ui, c, &mut r.when_full, &[(WhenFull::StartOver, "Start over"), (WhenFull::KeepLatest, "Keep the latest")]);
+            });
+            row_also(ui, c, "Start over after saving", "The next clip never repeats the one before", "reset empty clear", |ui| {
+                toggle(ui, c, &mut r.clear_after_save, "Start over after saving");
+            });
+            row_also(ui, c, "Memory limit", "Reaching it early counts as full", "maximum ram", |ui| {
                 ui.add(DragValue::new(&mut r.max_mb).range(64..=8192).speed(8.0).suffix(" MB"));
             });
             row_also(ui, c, "Name starts with", "Added in front of the usual file name", "prefix", |ui| {
@@ -611,6 +623,7 @@ fn general(ui: &mut Ui, s: &mut Studio, c: &Palette) {
             choose(ui, "Language", 180.0, &mut s.settings.ui.language, &options);
         });
     });
+    appearance::window(ui, s, c);
     let u = &mut s.settings.ui;
     section(ui, c, "Preview", |ui| {
         row(ui, c, "Show the preview", "Off, the picture is not drawn. Recordings are not affected.", |ui| {
@@ -668,6 +681,9 @@ fn general(ui: &mut Ui, s: &mut Studio, c: &Palette) {
         });
     });
     section(ui, c, "Ask and warn", |ui| {
+        row_also(ui, c, "Count down before recording", "Time to get ready. 0 starts right away.", "timer delay countdown", |ui| {
+            ui.add(DragValue::new(&mut u.countdown).range(0..=30).suffix(" s"));
+        });
         row(ui, c, "Ask before stopping", "When you click the stop button. Hotkeys stop right away.", |ui| {
             toggle(ui, c, &mut u.confirm_stop, "Ask before stopping");
         });

@@ -1,6 +1,7 @@
 //! The interface: egui layout on top of our own Direct3D renderer.
 
 pub mod aero;
+mod appearance;
 pub mod app;
 pub mod art;
 pub mod editor;
